@@ -1,0 +1,1983 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>白鲸测 · 确定性真太阳时八字与六爻纳甲本地内核 Demo (MIT)</title>
+  <style>
+    :root {
+      --bg-canvas: #F8FAFC;
+      --bg-surface: #FFFFFF;
+      --bg-subtle: #F1F5F9;
+      --line-blade: #E2E8F0;
+      --line-strong: #CBD5E1;
+      --ink-primary: #0F172A;
+      --ink-secondary: #334155;
+      --ink-muted: #64748B;
+      --obsidian-start: #0B0F19;
+      --obsidian-end: #131B2E;
+      --gold-accent: #D4AF37;
+      --gold-soft: #F3E5AB;
+      --gold-border: rgba(212, 175, 55, 0.36);
+      --alert-amber-bg: #FFFBEB;
+      --alert-amber-border: #F59E0B;
+      --alert-amber-ink: #92400E;
+      --ok-green: #15803D;
+      --radius-card: 10px;
+      --radius-sm: 6px;
+      --font-sans: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans SC", sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      background-color: var(--bg-canvas);
+      color: var(--ink-primary);
+      font-family: var(--font-sans);
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .tabular {
+      font-variant-numeric: tabular-nums;
+      font-family: var(--font-mono);
+    }
+
+    /* Top Obsidian Header (15% Obsidian-Gold ratio part 1) */
+    .top-banner {
+      background: linear-gradient(135deg, var(--obsidian-start) 0%, var(--obsidian-end) 100%);
+      border-bottom: 1px solid var(--gold-border);
+      color: #F8FAFC;
+      padding: 20px 24px;
+    }
+
+    .container {
+      max-width: 1180px;
+      margin: 0 auto;
+    }
+
+    .banner-inner {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .brand-title {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-badge {
+      display: inline-block;
+      padding: 3px 9px;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--gold-soft);
+      border: 1px solid var(--gold-border);
+      border-radius: 4px;
+      background: rgba(212, 175, 55, 0.1);
+      letter-spacing: 0.04em;
+    }
+
+    .brand-title h1 {
+      font-size: 20px;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+      color: #FFFFFF;
+    }
+
+    .brand-subtitle {
+      font-size: 13px;
+      color: #94A3B8;
+      margin-top: 4px;
+    }
+
+    .banner-actions {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .privacy-pill {
+      font-size: 12px;
+      color: #CBD5E1;
+      padding: 5px 10px;
+      border-radius: 6px;
+      border: 1px solid rgba(148, 163, 184, 0.25);
+      background: rgba(255, 255, 255, 0.04);
+    }
+
+    .btn-gold-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 16px;
+      border-radius: var(--radius-sm);
+      background: linear-gradient(135deg, #D4AF37 0%, #B8860B 100%);
+      color: #0B0F19;
+      font-size: 13px;
+      font-weight: 700;
+      text-decoration: none;
+      transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), filter 0.2s ease;
+    }
+
+    .btn-gold-link:hover {
+      filter: brightness(1.07);
+      transform: translateY(-1px);
+    }
+
+    /* Main Cold-White Blade Workspace (85% Cold-White ratio) */
+    main.workspace {
+      padding: 28px 24px 56px;
+    }
+
+    .mode-tabs {
+      display: inline-flex;
+      background: var(--bg-subtle);
+      border: 1px solid var(--line-blade);
+      border-radius: 8px;
+      padding: 4px;
+      margin-bottom: 22px;
+      gap: 4px;
+    }
+
+    .mode-tab {
+      border: none;
+      background: transparent;
+      color: var(--ink-secondary);
+      padding: 8px 18px;
+      font-size: 14px;
+      font-weight: 600;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: background-color 0.2s ease, color 0.2s ease;
+    }
+
+    .mode-tab.active {
+      background: var(--bg-surface);
+      color: var(--ink-primary);
+      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.06);
+    }
+
+    .card {
+      background: var(--bg-surface);
+      border: 1px solid var(--line-blade);
+      border-radius: var(--radius-card);
+      padding: 22px 24px;
+      margin-bottom: 20px;
+    }
+
+    .card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+      padding-bottom: 14px;
+      margin-bottom: 18px;
+      border-bottom: 1px solid var(--line-blade);
+    }
+
+    .card-title {
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--ink-primary);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .card-title::before {
+      content: "";
+      display: inline-block;
+      width: 3px;
+      height: 16px;
+      background: var(--ink-primary);
+      border-radius: 2px;
+    }
+
+    .card-tag {
+      font-size: 12px;
+      color: var(--ink-muted);
+      background: var(--bg-subtle);
+      padding: 3px 9px;
+      border-radius: 4px;
+      border: 1px solid var(--line-blade);
+    }
+
+    /* Preset Showcase Bar */
+    .presets-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 18px;
+    }
+
+    .presets-label {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--ink-muted);
+      margin-right: 4px;
+    }
+
+    .preset-btn {
+      background: var(--bg-canvas);
+      border: 1px solid var(--line-strong);
+      color: var(--ink-secondary);
+      padding: 5px 11px;
+      border-radius: var(--radius-sm);
+      font-size: 12px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: border-color 0.18s ease, color 0.18s ease, background-color 0.18s ease;
+    }
+
+    .preset-btn:hover {
+      border-color: var(--ink-primary);
+      color: var(--ink-primary);
+      background: #FFFFFF;
+    }
+
+    /* Input Form Grid */
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+      gap: 14px;
+      align-items: end;
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .field label {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--ink-secondary);
+    }
+
+    .field input,
+    .field select {
+      height: 38px;
+      padding: 0 11px;
+      border: 1px solid var(--line-strong);
+      border-radius: var(--radius-sm);
+      background: #FFFFFF;
+      color: var(--ink-primary);
+      font-size: 14px;
+      font-family: inherit;
+    }
+
+    .field input:focus,
+    .field select:focus {
+      outline: none;
+      border-color: var(--ink-primary);
+    }
+
+    .btn-primary {
+      height: 38px;
+      padding: 0 20px;
+      background: var(--ink-primary);
+      color: #FFFFFF;
+      border: 1px solid var(--ink-primary);
+      border-radius: var(--radius-sm);
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background-color 0.18s ease;
+    }
+
+    .btn-primary:hover {
+      background: #1E293B;
+    }
+
+    .btn-secondary {
+      height: 38px;
+      padding: 0 16px;
+      background: #FFFFFF;
+      color: var(--ink-primary);
+      border: 1px solid var(--line-strong);
+      border-radius: var(--radius-sm);
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .btn-secondary:hover {
+      border-color: var(--ink-primary);
+    }
+
+    /* Solar Diff Highlight Banner */
+    .obsidian-verdict-bar {
+      position: relative;
+      overflow: hidden;
+      background: linear-gradient(135deg, var(--obsidian-start) 0%, var(--obsidian-end) 100%);
+      border: 1px solid var(--gold-border);
+      border-radius: var(--radius-card);
+      padding: 18px 22px;
+      color: #F8FAFC;
+      margin-bottom: 20px;
+    }
+
+    .verdict-top {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+
+    .verdict-kicker {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--gold-accent);
+      letter-spacing: 0.05em;
+    }
+
+    .verdict-metrics {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 12px;
+      padding-top: 12px;
+      border-top: 1px solid rgba(255, 255, 255, 0.09);
+      font-size: 13px;
+    }
+
+    .metric-item span.label {
+      color: #94A3B8;
+      display: block;
+      font-size: 11px;
+    }
+
+    .metric-item strong {
+      color: #FFFFFF;
+      font-size: 14px;
+    }
+
+    .diff-badge-flipped {
+      display: inline-block;
+      background: rgba(212, 175, 55, 0.2);
+      color: var(--gold-soft);
+      border: 1px solid var(--gold-border);
+      padding: 2px 8px;
+      border-radius: 4px;
+      font-size: 12px;
+      font-weight: 600;
+    }
+
+    .diff-badge-same {
+      display: inline-block;
+      background: rgba(148, 163, 184, 0.16);
+      color: #CBD5E1;
+      padding: 2px 8px;
+      border-radius: 4px;
+      font-size: 12px;
+    }
+
+    /* Comparison Dual Grid */
+    .compare-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+      margin-top: 12px;
+    }
+
+    @media (max-width: 768px) {
+      .compare-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .compare-box {
+      border: 1px solid var(--line-blade);
+      border-radius: 8px;
+      padding: 14px 16px;
+      background: var(--bg-canvas);
+    }
+
+    .compare-box.calibrated {
+      background: #FFFFFF;
+      border-color: var(--ink-primary);
+    }
+
+    .compare-box-title {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--ink-muted);
+      margin-bottom: 8px;
+      display: flex;
+      justify-content: space-between;
+    }
+
+    .compare-box.calibrated .compare-box-title {
+      color: var(--ink-primary);
+    }
+
+    .pillars-mini {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+      text-align: center;
+    }
+
+    .pillar-chip {
+      padding: 8px 4px;
+      border-radius: 6px;
+      background: #FFFFFF;
+      border: 1px solid var(--line-blade);
+    }
+
+    .pillar-chip.changed {
+      border-color: #D97706;
+      background: var(--alert-amber-bg);
+    }
+
+    .pillar-chip .pos {
+      font-size: 11px;
+      color: var(--ink-muted);
+    }
+
+    .pillar-chip .gz {
+      font-size: 18px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      margin-top: 2px;
+    }
+
+    /* Full Bazi Table */
+    .table-wrap {
+      overflow-x: auto;
+    }
+
+    table.bazi-matrix {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 14px;
+    }
+
+    table.bazi-matrix th,
+    table.bazi-matrix td {
+      border: 1px solid var(--line-blade);
+      padding: 10px 12px;
+      text-align: center;
+    }
+
+    table.bazi-matrix th {
+      background: var(--bg-canvas);
+      font-weight: 700;
+      color: var(--ink-secondary);
+      font-size: 13px;
+    }
+
+    table.bazi-matrix td.row-label {
+      background: var(--bg-canvas);
+      font-weight: 600;
+      color: var(--ink-secondary);
+      width: 110px;
+      text-align: left;
+    }
+
+    .gz-large {
+      font-size: 22px;
+      font-weight: 800;
+      letter-spacing: 0.05em;
+    }
+
+    .el-wood { color: #15803D; }
+    .el-fire { color: #B91C1C; }
+    .el-earth { color: #92400E; }
+    .el-metal { color: #B45309; }
+    .el-water { color: #1D4ED8; }
+
+    /* Five Elements Bar */
+    .elements-list {
+      display: grid;
+      gap: 10px;
+    }
+
+    .el-row {
+      display: grid;
+      grid-template-columns: 52px 1fr 90px;
+      align-items: center;
+      gap: 12px;
+      font-size: 13px;
+    }
+
+    .el-track {
+      height: 10px;
+      background: var(--bg-subtle);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .el-fill {
+      height: 100%;
+      border-radius: 999px;
+      transition: width 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .fill-wood { background: #16A34A; }
+    .fill-fire { background: #DC2626; }
+    .fill-earth { background: #B45309; }
+    .fill-metal { background: #D97706; }
+    .fill-water { background: #2563EB; }
+
+    .verdict-note {
+      margin-top: 14px;
+      padding: 12px 14px;
+      background: var(--bg-canvas);
+      border-left: 3px solid var(--ink-primary);
+      font-size: 13px;
+      color: var(--ink-secondary);
+    }
+
+    /* Ten Luck Steps */
+    .luck-grid {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 10px;
+    }
+
+    @media (max-width: 820px) {
+      .luck-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    .luck-cell {
+      border: 1px solid var(--line-blade);
+      border-radius: 8px;
+      padding: 10px 12px;
+      background: var(--bg-canvas);
+      text-align: center;
+    }
+
+    .luck-cell .step-no {
+      font-size: 11px;
+      color: var(--ink-muted);
+    }
+
+    .luck-cell .step-gz {
+      font-size: 18px;
+      font-weight: 700;
+      margin: 3px 0;
+    }
+
+    .luck-cell .step-tg {
+      font-size: 12px;
+      color: var(--ink-secondary);
+    }
+
+    .luck-cell .step-yr {
+      font-size: 11px;
+      color: var(--ink-muted);
+      margin-top: 4px;
+    }
+
+    /* Classical Canon Boxes */
+    .canon-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+    }
+
+    @media (max-width: 820px) {
+      .canon-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .canon-box {
+      border: 1px solid var(--line-blade);
+      border-radius: 8px;
+      padding: 16px 18px;
+      background: var(--bg-canvas);
+    }
+
+    .canon-box h4 {
+      font-size: 14px;
+      font-weight: 700;
+      margin-bottom: 8px;
+      color: var(--ink-primary);
+    }
+
+    .canon-quote {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--ink-primary);
+      padding: 10px 12px;
+      background: #FFFFFF;
+      border: 1px solid var(--line-blade);
+      border-radius: 6px;
+      margin-bottom: 10px;
+    }
+
+    .canon-meta {
+      font-size: 13px;
+      color: var(--ink-secondary);
+    }
+
+    /* Liuyao Section */
+    .hidden {
+      display: none !important;
+    }
+
+    .liuyao-bar-solid {
+      display: inline-block;
+      width: 96px;
+      height: 10px;
+      background: var(--ink-primary);
+      border-radius: 2px;
+      vertical-align: middle;
+    }
+
+    .liuyao-bar-broken {
+      display: inline-flex;
+      width: 96px;
+      justify-content: space-between;
+      vertical-align: middle;
+    }
+
+    .liuyao-bar-broken i {
+      display: block;
+      width: 41px;
+      height: 10px;
+      background: var(--ink-primary);
+      border-radius: 2px;
+    }
+
+    /* Bottom Obsidian-Gold Comparison Card (15% Obsidian-Gold ratio part 2) */
+    .comparison-showcase {
+      margin-top: 28px;
+      display: grid;
+      grid-template-columns: 1fr 1.25fr;
+      border-radius: 12px;
+      overflow: hidden;
+      border: 1px solid var(--line-strong);
+    }
+
+    @media (max-width: 860px) {
+      .comparison-showcase {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .comp-local {
+      background: #FFFFFF;
+      padding: 28px;
+      border-right: 1px solid var(--line-blade);
+    }
+
+    .comp-online {
+      position: relative;
+      background: linear-gradient(140deg, var(--obsidian-start) 0%, var(--obsidian-end) 100%);
+      color: #F8FAFC;
+      padding: 28px;
+      border-left: 1px solid var(--gold-border);
+      --spot-x: 50%;
+      --spot-y: 50%;
+    }
+
+    .comp-online::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      background: radial-gradient(480px circle at var(--spot-x) var(--spot-y), rgba(212, 175, 55, 0.11), transparent 65%);
+    }
+
+    .comp-kicker {
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      margin-bottom: 6px;
+    }
+
+    .comp-local .comp-kicker {
+      color: var(--ink-muted);
+    }
+
+    .comp-online .comp-kicker {
+      color: var(--gold-accent);
+    }
+
+    .comp-heading {
+      font-size: 19px;
+      font-weight: 800;
+      margin-bottom: 14px;
+    }
+
+    .comp-list {
+      list-style: none;
+      display: grid;
+      gap: 9px;
+      font-size: 13.5px;
+      margin-bottom: 20px;
+    }
+
+    .comp-local .comp-list li {
+      color: var(--ink-secondary);
+    }
+
+    .comp-online .comp-list li {
+      color: #E2E8F0;
+    }
+
+    .comp-list li strong {
+      font-weight: 700;
+    }
+
+    .comp-online .comp-list li strong {
+      color: var(--gold-soft);
+    }
+
+    footer.page-foot {
+      text-align: center;
+      font-size: 12px;
+      color: var(--ink-muted);
+      padding: 24px 16px 40px;
+    }
+
+    footer.page-foot a {
+      color: var(--ink-primary);
+      font-weight: 600;
+      text-decoration: none;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        transition: none !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header class="top-banner">
+    <div class="container banner-inner">
+      <div>
+        <div class="brand-title">
+          <span class="brand-badge">MIT 开源内核 v0.2.0</span>
+          <h1>白鲸测 · 确定性真太阳时八字与六爻纳甲本地引擎</h1>
+        </div>
+        <p class="brand-subtitle">
+          内置 400 城离线经纬度 · VSOP87D 分钟级节气 · 1986–1991 夏令时自动回拨 · 120 组《穷通宝鉴》《滴天髓》公版原典检索
+        </p>
+      </div>
+      <div class="banner-actions">
+        <span class="privacy-pill">离线零外链 · 零浏览器本地存储</span>
+        <a class="btn-gold-link" href="https://www.baijingce.com/?ch=github" target="_blank" rel="noopener noreferrer">
+          前往 baijingce.com 完整引擎 &rarr;
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <main class="workspace container">
+    <div class="mode-tabs" role="tablist" aria-label="功能模块切换">
+      <button type="button" class="mode-tab active" id="tab-bazi" role="tab" aria-selected="true">
+        四柱八字 · 真太阳时纠偏与古籍检索
+      </button>
+      <button type="button" class="mode-tab" id="tab-liuyao" role="tab" aria-selected="false">
+        三枚铜钱六爻 · 京房纳甲装卦
+      </button>
+    </div>
+
+    <!-- ==================== BAZI PANEL ==================== -->
+    <section id="panel-bazi">
+      <div class="card">
+        <div class="card-header">
+          <h2 class="card-title">出生时空坐标输入</h2>
+          <span class="card-tag">全部运算在当前页面内存瞬时完成，关闭即焚</span>
+        </div>
+
+        <div class="presets-bar">
+          <span class="presets-label">一键实测典型纠偏算例：</span>
+          <button type="button" class="preset-btn" data-preset="urumqi_dst">
+            乌鲁木齐 1988-07-15 00:30（夏令时+经度回拨 3h15m · 日主换人）
+          </button>
+          <button type="button" class="preset-btn" data-preset="lhasa_lichun">
+            拉萨 2024-02-04 16:35（立春刚过 8 分钟换甲辰年 · 时柱回拨未时）
+          </button>
+          <button type="button" class="preset-btn" data-preset="harbin_zi">
+            哈尔滨 1995-11-03 22:42（东经+均时差快 42m · 跨入 23:00 换日）
+          </button>
+          <button type="button" class="preset-btn" data-preset="taipei_nodst">
+            台北 1988-07-15 12:10（不误扣大陆夏令时 · 精准对照）
+          </button>
+        </div>
+
+        <form id="bazi-form" class="form-grid">
+          <div class="field">
+            <label for="inp-date">公历出生日期</label>
+            <input id="inp-date" type="date" value="1988-07-15" min="1900-01-01" max="2100-12-31" required />
+          </div>
+          <div class="field">
+            <label for="inp-time">钟表出生时间 (精确到分)</label>
+            <input id="inp-time" type="time" value="00:30" step="60" required />
+          </div>
+          <div class="field">
+            <label for="inp-city">出生城市 (支持 400 城检索)</label>
+            <select id="inp-city"></select>
+          </div>
+          <div class="field">
+            <label for="inp-lon">自定义经度 (选填，东正西负)</label>
+            <input id="inp-lon" type="number" step="0.0001" min="-180" max="180" placeholder="留空则按所选城市" />
+          </div>
+          <div class="field">
+            <label for="inp-gender">性别造式</label>
+            <select id="inp-gender">
+              <option value="female" selected>坤造（女）</option>
+              <option value="male">乾造（男）</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="inp-zimode">早晚子时换日规则</label>
+            <select id="inp-zimode">
+              <option value="23:00" selected>23:00 交子换日</option>
+              <option value="00:00">00:00 零点换日</option>
+            </select>
+          </div>
+          <div class="field">
+            <button type="submit" class="btn-primary">立即校准排盘</button>
+          </div>
+        </form>
+      </div>
+
+      <!-- Obsidian True Solar Time Verdict Card -->
+      <div class="obsidian-verdict-bar" id="solar-verdict-card">
+        <div class="verdict-top">
+          <div>
+            <div class="verdict-kicker">真太阳时天文校准核验 · 秒级均时差与经度纠偏</div>
+            <div id="verdict-headline" style="font-size: 15px; font-weight: 600; margin-top: 2px;"></div>
+          </div>
+          <div id="verdict-badge"></div>
+        </div>
+        <div class="verdict-metrics tabular" id="verdict-metrics"></div>
+      </div>
+
+      <!-- Side-by-Side Uncalibrated vs Calibrated Pillars -->
+      <div class="card">
+        <div class="card-header">
+          <h3 class="card-title">未校准平太阳时钟表直排 vs 真太阳时校准后 同屏对比</h3>
+          <span class="card-tag">直观复现通用大模型排错日柱/时柱的源头现场</span>
+        </div>
+        <div class="compare-grid" id="compare-pillars-grid"></div>
+      </div>
+
+      <!-- Full Four Pillars Matrix -->
+      <div class="card">
+        <div class="card-header">
+          <h3 class="card-title">专业四柱八字全维矩阵（真太阳时基准）</h3>
+          <span class="card-tag tabular" id="jieqi-tag"></span>
+        </div>
+        <div class="table-wrap">
+          <table class="bazi-matrix" id="bazi-matrix-table"></table>
+        </div>
+      </div>
+
+      <!-- Five Elements & Ten Luck Pillars -->
+      <div class="canon-grid" style="margin-bottom: 20px;">
+        <div class="card" style="margin-bottom: 0;">
+          <div class="card-header">
+            <h3 class="card-title">五行加权能量与月令得失初判</h3>
+            <span class="card-tag" id="month-state-tag"></span>
+          </div>
+          <div class="elements-list" id="elements-bars"></div>
+          <div class="verdict-note" id="month-verdict-note"></div>
+        </div>
+
+        <div class="card" style="margin-bottom: 0;">
+          <div class="card-header">
+            <h3 class="card-title">起运交脱时间与十步大运序列</h3>
+            <span class="card-tag tabular" id="qiyun-tag"></span>
+          </div>
+          <div class="luck-grid" id="luck-steps-grid"></div>
+        </div>
+      </div>
+
+      <!-- Classical Canon Matcher -->
+      <div class="card">
+        <div class="card-header">
+          <h3 class="card-title">公版古籍原典实时检索（《滴天髓》+ 120 组《穷通宝鉴》）</h3>
+          <span class="card-tag">纯公版条文客观索引 · 不含闭源四脉冲突裁决</span>
+        </div>
+        <div class="canon-grid" id="canon-results-grid"></div>
+      </div>
+    </section>
+
+    <!-- ==================== LIUYAO PANEL ==================== -->
+    <section id="panel-liuyao" class="hidden">
+      <div class="card">
+        <div class="card-header">
+          <h2 class="card-title">三枚铜钱六爻起课与京房纳甲装卦</h2>
+          <span class="card-tag">内置 64 卦公版《周易》卦辞与大象传</span>
+        </div>
+        <div class="form-grid" style="margin-bottom: 16px;">
+          <div class="field" style="grid-column: span 2;">
+            <label for="ly-question">占问事项（本地即时显示，不上传不落盘）</label>
+            <input id="ly-question" type="text" value="近期关键技术方案推进节奏评估" />
+          </div>
+          <div class="field">
+            <label for="ly-date">起课日期</label>
+            <input id="ly-date" type="date" value="2026-11-15" />
+          </div>
+          <div class="field">
+            <label for="ly-time">起课时间</label>
+            <input id="ly-time" type="time" value="14:20" />
+          </div>
+          <div class="field">
+            <label for="ly-city">起课城市</label>
+            <select id="ly-city"></select>
+          </div>
+        </div>
+
+        <div class="form-grid" style="margin-bottom: 16px;">
+          <div class="field">
+            <label for="ly-l1">初爻 (底爻)</label>
+            <select id="ly-l1">
+              <option value="7" selected>7 · 少阳 (静阳)</option>
+              <option value="8">8 · 少阴 (静阴)</option>
+              <option value="9">9 · 老阳 (动变阴)</option>
+              <option value="6">6 · 老阴 (动变阳)</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="ly-l2">二爻</label>
+            <select id="ly-l2">
+              <option value="7">7 · 少阳 (静阳)</option>
+              <option value="8" selected>8 · 少阴 (静阴)</option>
+              <option value="9">9 · 老阳 (动变阴)</option>
+              <option value="6">6 · 老阴 (动变阳)</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="ly-l3">三爻</label>
+            <select id="ly-l3">
+              <option value="7">7 · 少阳 (静阳)</option>
+              <option value="8">8 · 少阴 (静阴)</option>
+              <option value="9" selected>9 · 老阳 (动变阴)</option>
+              <option value="6">6 · 老阴 (动变阳)</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="ly-l4">四爻</label>
+            <select id="ly-l4">
+              <option value="7" selected>7 · 少阳 (静阳)</option>
+              <option value="8">8 · 少阴 (静阴)</option>
+              <option value="9">9 · 老阳 (动变阴)</option>
+              <option value="6">6 · 老阴 (动变阳)</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="ly-l5">五爻</label>
+            <select id="ly-l5">
+              <option value="7">7 · 少阳 (静阳)</option>
+              <option value="8">8 · 少阴 (静阴)</option>
+              <option value="9">9 · 老阳 (动变阴)</option>
+              <option value="6" selected>6 · 老阴 (动变阳)</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="ly-l6">上爻 (顶爻)</label>
+            <select id="ly-l6">
+              <option value="7">7 · 少阳 (静阳)</option>
+              <option value="8" selected>8 · 少阴 (静阴)</option>
+              <option value="9">9 · 老阳 (动变阴)</option>
+              <option value="6">6 · 老阴 (动变阳)</option>
+            </select>
+          </div>
+        </div>
+
+        <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+          <button type="button" class="btn-primary" id="btn-cast-random">模拟三枚铜钱连摇六次</button>
+          <button type="button" class="btn-secondary" id="btn-cast-manual">按上方所选六爻排盘</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <h3 class="card-title" id="ly-plate-title">京房纳甲六爻全盘</h3>
+          <span class="card-tag tabular" id="ly-stem-meta"></span>
+        </div>
+        <div class="table-wrap">
+          <table class="bazi-matrix" id="ly-matrix-table"></table>
+        </div>
+        <div class="canon-grid" style="margin-top: 18px;" id="ly-zhouyi-texts"></div>
+      </div>
+    </section>
+
+    <!-- ==================== TRANSPARENT EDITION COMPARISON CARD ==================== -->
+    <section class="comparison-showcase" aria-label="本地开源底座与线上完整引擎能力对比">
+      <div class="comp-local">
+        <div class="comp-kicker">MIT 协议永久开源 · 本地确定性排盘底座</div>
+        <h3 class="comp-heading">本仓本地开源版</h3>
+        <ul class="comp-list">
+          <li><strong>全球真太阳时历法：</strong>内置 400 城离线经纬度、天文均时差与 1986–1991 夏令时自动回拨。</li>
+          <li><strong>确定性四柱与六爻排盘：</strong>分钟级二十四节气、藏干十神、神煞、十步大运与京房纳甲全盘。</li>
+          <li><strong>公版古籍条文检索：</strong>自动命中《滴天髓》十干体象与《穷通宝鉴》120 组月令调候原典。</li>
+          <li><strong>AI 接入底座：</strong>提供零依赖 ww-bazi CLI、标准 stdio MCP Server 与反和稀泥 Skill 契约。</li>
+        </ul>
+        <div style="font-size: 12px; color: var(--ink-muted);">
+          适合：开发者自建排盘底座、接入 Claude Code / Cursor / Antigravity 消除历法幻觉。
+        </div>
+      </div>
+
+      <div class="comp-online" id="obsidian-spotlight-card">
+        <div class="comp-kicker">四脉古籍同参 · 线上完整生产级系统</div>
+        <h3 class="comp-heading">baijingce.com 在线完整引擎</h3>
+        <ul class="comp-list">
+          <li><strong>四脉病药破格深推：</strong>《滴天髓》《穷通》《真诠》与盲派做功冲突裁决链，专治格局死套与假从破格。</li>
+          <li><strong>823 项真题门禁校准：</strong>46 类古典原型 + 22 道大赛标杆真题 + 140 实盘盲测 100% 必过发版。</li>
+          <li><strong>A 级资产定量与赛道狙击：</strong>直出终身财富双轨区间（如 A7.2 ~ A7.7），拍板考公、大厂或单干禁区。</li>
+          <li><strong>零术语双模 15 页典藏 PDF：</strong>一键切换「大白话 / 专业推导」双视图，附大运雷达曲线精排 A4 报告。</li>
+          <li><strong>八字 × 铜钱动态合参：</strong>将六爻世应动爻实时咬合个人八字喜用神交叉推演，真正实现同卦不同解。</li>
+        </ul>
+        <a class="btn-gold-link" href="https://www.baijingce.com/?ch=github" target="_blank" rel="noopener noreferrer">
+          一键前往 baijingce.com 解锁完整深度报告 &rarr;
+        </a>
+      </div>
+    </section>
+  </main>
+
+  <footer class="page-foot">
+    <p>
+      White Whale Bazi Open Kernel (MIT License) &middot; 零浏览器本地存储 &middot;
+      在线完整体验：<a href="https://www.baijingce.com/?ch=github" target="_blank" rel="noopener noreferrer">baijingce.com</a>
+    </p>
+  </footer>
+
+  <script>
+    const KERNEL_DATA = {"cities":[{"n":"北京","r":"北京","lat":39.9042,"lon":116.4074,"tz":"Asia/Shanghai","off":8.0,"dst":1},{"n":"上海","r":"上海","lat":31.2304,"lon":121.4737,"tz":"Asia/Shanghai","off":8.0,"dst":1},{"n":"天津","r":"天津","lat":39.0842,"lon":117.201,"tz":"Asia/Shanghai","off":8.0,"dst":1},{"n":"重庆","r":"重庆","lat":29.563,"lon":106.5516,"tz":"Asia/Shanghai","off":8.0,"dst":1},{"n":"石家庄","r":"河北","lat":38.0428,"lon":114.5149,"tz":"Asia/Shanghai","off":8.0,"dst":1},{"n":"唐山","r":"河北","lat":39.6309,"lon":118.1802,"tz":"Asia/Shanghai","off":8.0,"dst":1},{"n":"秦皇岛","r":"河北","lat":39.9354,"lon":119.6005,"tz":"Asia/Shanghai","off":8.0,"dst":1},{"n":"邯郸","r":"河北","lat":36.6256,"lon":114.5391,"tz":"Asia/Shanghai","off":8.0,"dst":1},{"n":"邢台","r":"河北","lat":37.0706,"lon":114.5048,"tz":"Asia/Shanghai","off":8.0,"dst":1},{"n":"保定","r":"河北","lat":38.874,"lon":115.4648,"tz":"Asia/Shanghai","off":8.0,"dst":1},{"n":"张家口","r":"河北","lat":40.7676,"lon":114.8863,"tz":"Asia/Shanghai","off":8.0,"dst":1},{"n":"承德","r":"河北","lat":40.9515,"lon":117.9634,"tz":"Asia/Shanghai","off":8.0,"dst":1},{"n":"沧州","r":"河北","lat":38.3045,"lon":116.8388,"tz":"Asia/Shanghai","off":8.0,"dst":1},{"n":"廊坊","r":"河北","lat":39.538,"lon":116.6838,"tz":"Asia/Shanghai","off":8.0,"dst":1},{"n":"衡水","r":"河北","lat":37.7389,"lon":115.6702,"tz":"Asia/Shanghai","off":8.0,"dst":1},{"n":"太原","r":"山西","lat":37.8706,"lon":112.5489,"tz":"Asia/Shanghai","off":8.0,"dst":1},{"n":"大同","r":"山西","lat":40.0768,"lon":113.3001,"tz":"Asia/Shanghai","off":8.0,"dst":1},{"n":"阳泉","r":"山西","lat":37.8567,"lon":113.5805,"tz":"Asia/Shanghai","off":8.0,"dst":1},{"n":"长治","r":"山西","lat":36.1954,"lon":113.1163,"tz":"Asia/Shanghai","off":8.0,"dst":1},{"n":"晋城","r":"山西","lat":35.4907,"lon":112.8513,"tz":"Asia/Shanghai","off":8.0,"dst":1},{"n":"朔州","r":"山西","lat":39.3316,"lon":112.4328,"tz":"Asia/Shanghai","off":8.0,"dst":1},{"n":"晋中","r":"山西","lat":37.687,"lon":112.7527,"tz":"Asia/Shanghai","off":8.0,"dst":1},{"n":"运城","r":"山西","lat":35.0264,"lon":111.007,"tz":"Asia/Shanghai","off":8.0,"dst":1},{"n":"忻州","r":"山西","lat":38.4167,"lon":112.7342,"tz":"Asia/Shanghai","off":8.0,"dst":1},{"n":"临汾","r":"山西","lat":36.088,"lon":111.519,"tz":"Asia/Shanghai","off":8.0,"dst":1},{"n":"吕梁","r":"山西","lat":37.5183,"lon":111.1443,"tz":"Asia/Shanghai","off":8.0,"dst":1},{"n":"呼和浩特","r":"内蒙古","lat":40.8426,"lon":111.7492,"tz":"Asia/Shanghai","off":8.0,"dst":1},{"n":"包头","r":"内蒙古","lat":40.6574,"lon":109.8404,"tz":"Asia/Shanghai","off":8.0,"dst":1},{"n":"乌海","r":"内蒙古","lat":39.655,"lon":106.7942,"tz":"Asia/Shanghai","off":8.0,"dst":1},{"n":"赤峰","r":"内蒙古","lat":42.2578,"lon":118.8869,"tz":"Asia/Shanghai","off":8.0,"dst":1},{"n":"通辽","r":"内蒙古","lat":43.6525,"lon":122.2433,"tz":"Asia/Shanghai","off":8.0,"dst":1},{"n":"鄂尔多斯","r":"内蒙古","lat":39.6083,"lon":109.7813,"tz":"Asia/Shanghai","off":8.0,"dst":1},{"n":"呼伦贝尔","r":"内蒙古","lat":49.2116,"lon":119.7657,"tz":"Asia/Shanghai","off":8.0,"dst":1},{"n":"巴彦淖尔","r":"内蒙古","lat":40.7432,"lon":107.3877,"tz":"Asia/Shanghai","off":8.0,"dst":1},{"n":"乌兰察布","r":"内蒙古","lat":40.9948,"lon":113.1326,"tz":"Asia/Shanghai","off":8.0,"dst":1},{"n":"兴安盟","r":"内蒙古","lat":46.0823,"lon":122.0378,"tz":"Asia/Shanghai","off":8.0,"dst":1},{"n":"锡林郭勒","r":"内蒙古","lat":43.9334,"lon":116.0482,"tz":"Asia/Shanghai","off":8.0,"dst":1},{"n":"阿拉善","r":"内蒙古","lat":38.8519,"lon":105.7289,"tz":"Asia/Shanghai","off":8.0,"dst":1},{"n":"满洲里","r":"内蒙古","lat":49.5978,"lon":117.3787,"tz":"Asia/Shanghai","off":8.0,"dst":1},{"n":"沈阳","r":"辽宁","lat":41.8057,"lon":123.4315,"tz":"Asia/Shanghai","off":8.0,"dst":1},{"n":"大连","r":"辽宁","lat":38.914,"lon":121.6147,"tz":"Asia/Shanghai","off":8.0,"dst":1},{"n":"鞍山","r":"辽宁","lat":41.1086,"lon":122.9946,"tz":"Asia/Shanghai","off":8.0,"dst":1},{"n":"抚顺","r":"辽宁","lat":41.8809,"lon":123.9572,"tz":"Asia/Shanghai","off":8.0,"dst":1},{"n":"本溪","r":"辽宁","lat":41.2942,"lon":123.7665,"tz":"Asia/Shanghai","off":8.0,"dst":1},{"n":"丹东","r":"辽宁","lat":40.0005,"lon":124.3547,"tz":"Asia/Shanghai","off":8.0,"dst":1},{"n":"锦州","r":"辽宁","lat":41.0951,"lon":121.127,"tz":"Asia/Shanghai","off":8.0,"dst":1},{"n":"营口","r":"辽宁","lat":40.667,"lon":122.2354,"tz":"Asia/Shanghai","off":8.0,"dst":1},{"n":"阜新","r":"辽宁","lat":42.0216,"lon":121.6703,"tz":"Asia/Shanghai","off":8.0,"dst":1},{"n":"辽阳","r":"辽宁","lat":41.2673,"lon":123.2373,"tz":"Asia/Shanghai","off":8.0,"dst":1},{"n":"盘锦","r":"辽宁","lat":41.1199,"lon":122.0707,"tz":"Asia/Shanghai","off":8.0,"dst":1},{"n":"铁岭","r":"辽宁","lat":42.223,"lon":123.7261,"tz":"Asia/Shanghai","off":8.0,"dst":1},{"n":"朝阳","r":"辽宁","lat":41.5737,"lon":120.4504,"tz":"Asia/Shanghai","off":8.0,"dst":1},{"n":"葫芦岛","r":"辽宁","lat":40.711,"lon":120.8369,"tz":"Asia/Shanghai","off":8.0,"dst":1},{"n":"长春","r":"吉林","lat":43.8171,"lon":125.3235,"tz":"Asia/Shanghai","off":8.0,"dst":1},{"n":"吉林市","r":"吉林","lat":43.8379,"lon":126.5496,"tz":"Asia/Shanghai","off":8.0,"dst":1},{"n":"四平","r":"吉林","lat":43.1664,"lon":124.3504,"tz":"Asia/Shanghai","off":8.0,"dst":1},{"n":"辽源","r":"吉林","lat":42.8879,"lon":125.1435,"tz":"Asia/Shanghai","off":8.0,"dst":1},{"n":"通化","r":"吉林","lat":41.7284,"lon":125.9397,"tz":"Asia/Shanghai","off":8.0,"dst":1},{"n":"白山","r":"吉林","lat":41.943,"lon":126.4244,"tz":"Asia/Shanghai","off":8.0,"dst":1},{"n":"松原","r":"吉林","lat":45.1418,"lon":124.8251,"tz":"Asia/Shanghai","off":8.0,"dst":1},{"n":"白城","r":"吉林","lat":45.6196,"lon":122.839,"tz":"Asia/Shanghai","off":8.0,"dst":1},{"n":"延吉","r":"吉林","lat":42.8913,"lon":129.5089,"tz":"Asia/Shanghai","off":8.0,"dst":1},{"n":"哈尔滨","r":"黑龙江","lat":45.8038,"lon":126.535,"tz":"Asia/Shanghai","off":8.0,"dst":1},{"n":"齐齐哈尔","r":"黑龙江","lat":47.3543,"lon":123.9182,"tz":"Asia/Shanghai","off":8.0,"dst":1},{"n":"鸡西","r":"黑龙江","lat":45.2951,"lon":130.9693,"tz":"Asia/Shanghai","off":8.0,"dst":1},{"n":"鹤岗","r":"黑龙江","lat":47.3499,"lon":130.298,"tz":"Asia/Shanghai","off":8.0,"dst":1},{"n":"双鸭山","r":"黑龙江","lat":46.6469,"lon":131.1596,"tz":"Asia/Shanghai","off":8.0,"dst":1},{"n":"大庆","r":"黑龙江","lat":46.5896,"lon":125.1038,"tz":"Asia/Shanghai","off":8.0,"dst":1},{"n":"伊春","r":"黑龙江","lat":47.7275,"lon":128.8407,"tz":"Asia/Shanghai","off":8.0,"dst":1},{"n":"佳木斯","r":"黑龙江","lat":46.7999,"lon":130.3189,"tz":"Asia/Shanghai","off":8.0,"dst":1},{"n":"七台河","r":"黑龙江","lat":45.7713,"lon":131.0031,"tz":"Asia/Shanghai","off":8.0,"dst":1},{"n":"牡丹江","r":"黑龙江","lat":44.5517,"lon":129.6332,"tz":"Asia/Shanghai","off":8.0,"dst":1},{"n":"黑河","r":"黑龙江","lat":50.2452,"lon":127.5283,"tz":"Asia/Shanghai","off":8.0,"dst":1},{"n":"绥化","r":"黑龙江","lat":46.6538,"lon":126.9689,"tz":"Asia/Shanghai","off":8.0,"dst":1},{"n":"大兴安岭","r":"黑龙江","lat":50.4117,"lon":124.1221,"tz":"Asia/Shanghai","off":8.0,"dst":1},{"n":"抚远","r":"黑龙江","lat":48.3647,"lon":134.2969,"tz":"Asia/Shanghai","off":8.0,"dst":1},{"n":"漠河","r":"黑龙江","lat":52.9721,"lon":122.5387,"tz":"Asia/Shanghai","off":8.0,"dst":1},{"n":"南京","r":"江苏","lat":32.0603,"lon":118.7969,"tz":"Asia/Shanghai","off":8.0,"dst":1},{"n":"无锡","r":"江苏","lat":31.4912,"lon":120.3119,"tz":"Asia/Shanghai","off":8.0,"dst":1},{"n":"徐州","r":"江苏","lat":34.2058,"lon":117.2841,"tz":"Asia/Shanghai","off":8.0,"dst":1},{"n":"常州","r":"江苏","lat":31.8112,"lon":119.9741,"tz":"Asia/Shanghai","off":8.0,"dst":1},{"n":"苏州","r":"江苏","lat":31.299,"lon":120.5853,"tz":"Asia/Shanghai","off":8.0,"dst":1},{"n":"南通","r":"江苏","lat":31.9802,"lon":120.8943,"tz":"Asia/Shanghai","off":8.0,"dst":1},{"n":"连云港","r":"江苏","lat":34.5965,"lon":119.2216,"tz":"Asia/Shanghai","off":8.0,"dst":1},{"n":"淮安","r":"江苏","lat":33.6104,"lon":119.0153,"tz":"Asia/Shanghai","off":8.0,"dst":1},{"n":"盐城","r":"江苏","lat":33.3474,"lon":120.1636,"tz":"Asia/Shanghai","off":8.0,"dst":1},{"n":"扬州","r":"江苏","lat":32.3942,"lon":119.4129,"tz":"Asia/Shanghai","off":8.0,"dst":1},{"n":"镇江","r":"江苏","lat":32.1878,"lon":119.4258,"tz":"Asia/Shanghai","off":8.0,"dst":1},{"n":"泰州","r":"江苏","lat":32.4558,"lon":119.9231,"tz":"Asia/Shanghai","off":8.0,"dst":1},{"n":"宿迁","r":"江苏","lat":33.963,"lon":118.2752,"tz":"Asia/Shanghai","off":8.0,"dst":1},{"n":"杭州","r":"浙江","lat":30.2741,"lon":120.1551,"tz":"Asia/Shanghai","off":8.0,"dst":1},{"n":"宁波","r":"浙江","lat":29.8683,"lon":121.544,"tz":"Asia/Shanghai","off":8.0,"dst":1},{"n":"温州","r":"浙江","lat":27.9943,"lon":120.6994,"tz":"Asia/Shanghai","off":8.0,"dst":1},{"n":"嘉兴","r":"浙江","lat":30.7461,"lon":120.7555,"tz":"Asia/Shanghai","off":8.0,"dst":1},{"n":"湖州","r":"浙江","lat":30.8943,"lon":120.0868,"tz":"Asia/Shanghai","off":8.0,"dst":1},{"n":"绍兴","r":"浙江","lat":30.0303,"lon":120.5802,"tz":"Asia/Shanghai","off":8.0,"dst":1},{"n":"金华","r":"浙江","lat":29.0791,"lon":119.6474,"tz":"Asia/Shanghai","off":8.0,"dst":1},{"n":"衢州","r":"浙江","lat":28.9701,"lon":118.8595,"tz":"Asia/Shanghai","off":8.0,"dst":1},{"n":"舟山","r":"浙江","lat":29.9853,"lon":122.2072,"tz":"Asia/Shanghai","off":8.0,"dst":1},{"n":"台州","r":"浙江","lat":28.6564,"lon":121.4208,"tz":"Asia/Shanghai","off":8.0,"dst":1},{"n":"丽水","r":"浙江","lat":28.4676,"lon":119.9228,"tz":"Asia/Shanghai","off":8.0,"dst":1},{"n":"合肥","r":"安徽","lat":31.8206,"lon":117.2272,"tz":"Asia/Shanghai","off":8.0,"dst":1},{"n":"芜湖","r":"安徽","lat":31.3529,"lon":118.4331,"tz":"Asia/Shanghai","off":8.0,"dst":1},{"n":"蚌埠","r":"安徽","lat":32.9163,"lon":117.3897,"tz":"Asia/Shanghai","off":8.0,"dst":1},{"n":"淮南","r":"安徽","lat":32.6255,"lon":116.9999,"tz":"Asia/Shanghai","off":8.0,"dst":1},{"n":"马鞍山","r":"安徽","lat":31.6705,"lon":118.5067,"tz":"Asia/Shanghai","off":8.0,"dst":1},{"n":"淮北","r":"安徽","lat":33.9558,"lon":116.7983,"tz":"Asia/Shanghai","off":8.0,"dst":1},{"n":"铜陵","r":"安徽","lat":30.9454,"lon":117.8121,"tz":"Asia/Shanghai","off":8.0,"dst":1},{"n":"安庆","r":"安徽","lat":30.5435,"lon":117.0638,"tz":"Asia/Shanghai","off":8.0,"dst":1},{"n":"黄山","r":"安徽","lat":29.7147,"lon":118.3375,"tz":"Asia/Shanghai","off":8.0,"dst":1},{"n":"滁州","r":"安徽","lat":32.3016,"lon":118.3171,"tz":"Asia/Shanghai","off":8.0,"dst":1},{"n":"阜阳","r":"安徽","lat":32.8901,"lon":115.8142,"tz":"Asia/Shanghai","off":8.0,"dst":1},{"n":"宿州","r":"安徽","lat":33.6463,"lon":116.9641,"tz":"Asia/Shanghai","off":8.0,"dst":1},{"n":"六安","r":"安徽","lat":31.7359,"lon":116.5197,"tz":"Asia/Shanghai","off":8.0,"dst":1},{"n":"亳州","r":"安徽","lat":33.8446,"lon":115.7787,"tz":"Asia/Shanghai","off":8.0,"dst":1},{"n":"池州","r":"安徽","lat":30.6648,"lon":117.4916,"tz":"Asia/Shanghai","off":8.0,"dst":1},{"n":"宣城","r":"安徽","lat":30.9407,"lon":118.7588,"tz":"Asia/Shanghai","off":8.0,"dst":1},{"n":"福州","r":"福建","lat":26.0745,"lon":119.2965,"tz":"Asia/Shanghai","off":8.0,"dst":1},{"n":"厦门","r":"福建","lat":24.4798,"lon":118.0894,"tz":"Asia/Shanghai","off":8.0,"dst":1},{"n":"莆田","r":"福建","lat":25.4541,"lon":119.0077,"tz":"Asia/Shanghai","off":8.0,"dst":1},{"n":"三明","r":"福建","lat":26.2634,"lon":117.6387,"tz":"Asia/Shanghai","off":8.0,"dst":1},{"n":"泉州","r":"福建","lat":24.8741,"lon":118.6757,"tz":"Asia/Shanghai","off":8.0,"dst":1},{"n":"漳州","r":"福建","lat":24.513,"lon":117.6471,"tz":"Asia/Shanghai","off":8.0,"dst":1},{"n":"南平","r":"福建","lat":26.6418,"lon":118.1777,"tz":"Asia/Shanghai","off":8.0,"dst":1},{"n":"龙岩","r":"福建","lat":25.0751,"lon":117.0175,"tz":"Asia/Shanghai","off":8.0,"dst":1},{"n":"宁德","r":"福建","lat":26.6657,"lon":119.5479,"tz":"Asia/Shanghai","off":8.0,"dst":1},{"n":"南昌","r":"江西","lat":28.682,"lon":115.8579,"tz":"Asia/Shanghai","off":8.0,"dst":1},{"n":"景德镇","r":"江西","lat":29.2688,"lon":117.1784,"tz":"Asia/Shanghai","off":8.0,"dst":1},{"n":"萍乡","r":"江西","lat":27.6229,"lon":113.8547,"tz":"Asia/Shanghai","off":8.0,"dst":1},{"n":"九江","r":"江西","lat":29.7051,"lon":116.0019,"tz":"Asia/Shanghai","off":8.0,"dst":1},{"n":"新余","r":"江西","lat":27.8178,"lon":114.9174,"tz":"Asia/Shanghai","off":8.0,"dst":1},{"n":"鹰潭","r":"江西","lat":28.2602,"lon":117.0692,"tz":"Asia/Shanghai","off":8.0,"dst":1},{"n":"赣州","r":"江西","lat":25.8318,"lon":114.935,"tz":"Asia/Shanghai","off":8.0,"dst":1},{"n":"吉安","r":"江西","lat":27.113,"lon":114.9929,"tz":"Asia/Shanghai","off":8.0,"dst":1},{"n":"宜春","r":"江西","lat":27.8156,"lon":114.4168,"tz":"Asia/Shanghai","off":8.0,"dst":1},{"n":"抚州","r":"江西","lat":27.9492,"lon":116.3582,"tz":"Asia/Shanghai","off":8.0,"dst":1},{"n":"上饶","r":"江西","lat":28.4549,"lon":117.9434,"tz":"Asia/Shanghai","off":8.0,"dst":1},{"n":"济南","r":"山东","lat":36.6512,"lon":117.1201,"tz":"Asia/Shanghai","off":8.0,"dst":1},{"n":"青岛","r":"山东","lat":36.0671,"lon":120.3826,"tz":"Asia/Shanghai","off":8.0,"dst":1},{"n":"淄博","r":"山东","lat":36.8135,"lon":118.0549,"tz":"Asia/Shanghai","off":8.0,"dst":1},{"n":"枣庄","r":"山东","lat":34.8105,"lon":117.3237,"tz":"Asia/Shanghai","off":8.0,"dst":1},{"n":"东营","r":"山东","lat":37.4348,"lon":118.6747,"tz":"Asia/Shanghai","off":8.0,"dst":1},{"n":"烟台","r":"山东","lat":37.4638,"lon":121.4479,"tz":"Asia/Shanghai","off":8.0,"dst":1},{"n":"潍坊","r":"山东","lat":36.7069,"lon":119.1618,"tz":"Asia/Shanghai","off":8.0,"dst":1},{"n":"济宁","r":"山东","lat":35.4149,"lon":116.5872,"tz":"Asia/Shanghai","off":8.0,"dst":1},{"n":"泰安","r":"山东","lat":36.2003,"lon":117.0876,"tz":"Asia/Shanghai","off":8.0,"dst":1},{"n":"威海","r":"山东","lat":37.5131,"lon":122.1204,"tz":"Asia/Shanghai","off":8.0,"dst":1},{"n":"日照","r":"山东","lat":35.4164,"lon":119.5269,"tz":"Asia/Shanghai","off":8.0,"dst":1},{"n":"临沂","r":"山东","lat":35.1047,"lon":118.3564,"tz":"Asia/Shanghai","off":8.0,"dst":1},{"n":"德州","r":"山东","lat":37.4341,"lon":116.3594,"tz":"Asia/Shanghai","off":8.0,"dst":1},{"n":"聊城","r":"山东","lat":36.4567,"lon":115.9854,"tz":"Asia/Shanghai","off":8.0,"dst":1},{"n":"滨州","r":"山东","lat":37.382,"lon":117.9707,"tz":"Asia/Shanghai","off":8.0,"dst":1},{"n":"菏泽","r":"山东","lat":35.2338,"lon":115.4807,"tz":"Asia/Shanghai","off":8.0,"dst":1},{"n":"郑州","r":"河南","lat":34.7466,"lon":113.6253,"tz":"Asia/Shanghai","off":8.0,"dst":1},{"n":"开封","r":"河南","lat":34.7973,"lon":114.3076,"tz":"Asia/Shanghai","off":8.0,"dst":1},{"n":"洛阳","r":"河南","lat":34.6197,"lon":112.454,"tz":"Asia/Shanghai","off":8.0,"dst":1},{"n":"平顶山","r":"河南","lat":33.7662,"lon":113.1928,"tz":"Asia/Shanghai","off":8.0,"dst":1},{"n":"安阳","r":"河南","lat":36.0974,"lon":114.3924,"tz":"Asia/Shanghai","off":8.0,"dst":1},{"n":"鹤壁","r":"河南","lat":35.7472,"lon":114.2973,"tz":"Asia/Shanghai","off":8.0,"dst":1},{"n":"新乡","r":"河南","lat":35.303,"lon":113.9268,"tz":"Asia/Shanghai","off":8.0,"dst":1},{"n":"焦作","r":"河南","lat":35.2159,"lon":113.2418,"tz":"Asia/Shanghai","off":8.0,"dst":1},{"n":"濮阳","r":"河南","lat":35.7618,"lon":115.0293,"tz":"Asia/Shanghai","off":8.0,"dst":1},{"n":"许昌","r":"河南","lat":34.0355,"lon":113.8526,"tz":"Asia/Shanghai","off":8.0,"dst":1},{"n":"漯河","r":"河南","lat":33.5814,"lon":114.0165,"tz":"Asia/Shanghai","off":8.0,"dst":1},{"n":"三门峡","r":"河南","lat":34.7724,"lon":111.2003,"tz":"Asia/Shanghai","off":8.0,"dst":1},{"n":"南阳","r":"河南","lat":32.9907,"lon":112.5283,"tz":"Asia/Shanghai","off":8.0,"dst":1},{"n":"商丘","r":"河南","lat":34.4142,"lon":115.6564,"tz":"Asia/Shanghai","off":8.0,"dst":1},{"n":"信阳","r":"河南","lat":32.147,"lon":114.0913,"tz":"Asia/Shanghai","off":8.0,"dst":1},{"n":"周口","r":"河南","lat":33.6261,"lon":114.6969,"tz":"Asia/Shanghai","off":8.0,"dst":1},{"n":"驻马店","r":"河南","lat":33.0115,"lon":114.0223,"tz":"Asia/Shanghai","off":8.0,"dst":1},{"n":"济源","r":"河南","lat":35.0671,"lon":112.6027,"tz":"Asia/Shanghai","off":8.0,"dst":1},{"n":"武汉","r":"湖北","lat":30.5928,"lon":114.3055,"tz":"Asia/Shanghai","off":8.0,"dst":1},{"n":"黄石","r":"湖北","lat":30.1997,"lon":115.039,"tz":"Asia/Shanghai","off":8.0,"dst":1},{"n":"十堰","r":"湖北","lat":32.6294,"lon":110.798,"tz":"Asia/Shanghai","off":8.0,"dst":1},{"n":"宜昌","r":"湖北","lat":30.692,"lon":111.2865,"tz":"Asia/Shanghai","off":8.0,"dst":1},{"n":"襄阳","r":"湖北","lat":32.009,"lon":112.1224,"tz":"Asia/Shanghai","off":8.0,"dst":1},{"n":"鄂州","r":"湖北","lat":30.3919,"lon":114.8948,"tz":"Asia/Shanghai","off":8.0,"dst":1},{"n":"荆门","r":"湖北","lat":31.0354,"lon":112.1992,"tz":"Asia/Shanghai","off":8.0,"dst":1},{"n":"孝感","r":"湖北","lat":30.9246,"lon":113.9169,"tz":"Asia/Shanghai","off":8.0,"dst":1},{"n":"荆州","r":"湖北","lat":30.3352,"lon":112.2397,"tz":"Asia/Shanghai","off":8.0,"dst":1},{"n":"黄冈","r":"湖北","lat":30.4539,"lon":114.8723,"tz":"Asia/Shanghai","off":8.0,"dst":1},{"n":"咸宁","r":"湖北","lat":29.8414,"lon":114.3225,"tz":"Asia/Shanghai","off":8.0,"dst":1},{"n":"随州","r":"湖北","lat":31.6902,"lon":113.3825,"tz":"Asia/Shanghai","off":8.0,"dst":1},{"n":"恩施","r":"湖北","lat":30.2722,"lon":109.4882,"tz":"Asia/Shanghai","off":8.0,"dst":1},{"n":"仙桃","r":"湖北","lat":30.3625,"lon":113.454,"tz":"Asia/Shanghai","off":8.0,"dst":1},{"n":"潜江","r":"湖北","lat":30.4021,"lon":112.8993,"tz":"Asia/Shanghai","off":8.0,"dst":1},{"n":"天门","r":"湖北","lat":30.6631,"lon":113.1661,"tz":"Asia/Shanghai","off":8.0,"dst":1},{"n":"长沙","r":"湖南","lat":28.2282,"lon":112.9388,"tz":"Asia/Shanghai","off":8.0,"dst":1},{"n":"株洲","r":"湖南","lat":27.8278,"lon":113.1338,"tz":"Asia/Shanghai","off":8.0,"dst":1},{"n":"湘潭","r":"湖南","lat":27.8297,"lon":112.9441,"tz":"Asia/Shanghai","off":8.0,"dst":1},{"n":"衡阳","r":"湖南","lat":26.8938,"lon":112.5719,"tz":"Asia/Shanghai","off":8.0,"dst":1},{"n":"邵阳","r":"湖南","lat":27.2389,"lon":111.4678,"tz":"Asia/Shanghai","off":8.0,"dst":1},{"n":"岳阳","r":"湖南","lat":29.3571,"lon":113.1289,"tz":"Asia/Shanghai","off":8.0,"dst":1},{"n":"常德","r":"湖南","lat":29.0317,"lon":111.6985,"tz":"Asia/Shanghai","off":8.0,"dst":1},{"n":"张家界","r":"湖南","lat":29.1171,"lon":110.4792,"tz":"Asia/Shanghai","off":8.0,"dst":1},{"n":"益阳","r":"湖南","lat":28.5539,"lon":112.3552,"tz":"Asia/Shanghai","off":8.0,"dst":1},{"n":"郴州","r":"湖南","lat":25.7705,"lon":113.0147,"tz":"Asia/Shanghai","off":8.0,"dst":1},{"n":"永州","r":"湖南","lat":26.4204,"lon":111.6134,"tz":"Asia/Shanghai","off":8.0,"dst":1},{"n":"怀化","r":"湖南","lat":27.5501,"lon":109.9985,"tz":"Asia/Shanghai","off":8.0,"dst":1},{"n":"娄底","r":"湖南","lat":27.7017,"lon":111.9946,"tz":"Asia/Shanghai","off":8.0,"dst":1},{"n":"吉首","r":"湖南","lat":28.2624,"lon":109.7389,"tz":"Asia/Shanghai","off":8.0,"dst":1},{"n":"广州","r":"广东","lat":23.1291,"lon":113.2644,"tz":"Asia/Shanghai","off":8.0,"dst":1},{"n":"韶关","r":"广东","lat":24.8104,"lon":113.5975,"tz":"Asia/Shanghai","off":8.0,"dst":1},{"n":"深圳","r":"广东","lat":22.5431,"lon":114.0579,"tz":"Asia/Shanghai","off":8.0,"dst":1},{"n":"珠海","r":"广东","lat":22.271,"lon":113.5767,"tz":"Asia/Shanghai","off":8.0,"dst":1},{"n":"汕头","r":"广东","lat":23.3541,"lon":116.682,"tz":"Asia/Shanghai","off":8.0,"dst":1},{"n":"佛山","r":"广东","lat":23.0215,"lon":113.1214,"tz":"Asia/Shanghai","off":8.0,"dst":1},{"n":"江门","r":"广东","lat":22.5787,"lon":113.0819,"tz":"Asia/Shanghai","off":8.0,"dst":1},{"n":"湛江","r":"广东","lat":21.2707,"lon":110.3594,"tz":"Asia/Shanghai","off":8.0,"dst":1},{"n":"茂名","r":"广东","lat":21.663,"lon":110.9255,"tz":"Asia/Shanghai","off":8.0,"dst":1},{"n":"肇庆","r":"广东","lat":23.0472,"lon":112.4651,"tz":"Asia/Shanghai","off":8.0,"dst":1},{"n":"惠州","r":"广东","lat":23.1115,"lon":114.4162,"tz":"Asia/Shanghai","off":8.0,"dst":1},{"n":"梅州","r":"广东","lat":24.2886,"lon":116.1222,"tz":"Asia/Shanghai","off":8.0,"dst":1},{"n":"汕尾","r":"广东","lat":22.7862,"lon":115.3753,"tz":"Asia/Shanghai","off":8.0,"dst":1},{"n":"河源","r":"广东","lat":23.7435,"lon":114.7004,"tz":"Asia/Shanghai","off":8.0,"dst":1},{"n":"阳江","r":"广东","lat":21.8579,"lon":111.9822,"tz":"Asia/Shanghai","off":8.0,"dst":1},{"n":"清远","r":"广东","lat":23.6818,"lon":113.056,"tz":"Asia/Shanghai","off":8.0,"dst":1},{"n":"东莞","r":"广东","lat":23.0207,"lon":113.7518,"tz":"Asia/Shanghai","off":8.0,"dst":1},{"n":"中山","r":"广东","lat":22.5176,"lon":113.3928,"tz":"Asia/Shanghai","off":8.0,"dst":1},{"n":"潮州","r":"广东","lat":23.6569,"lon":116.6226,"tz":"Asia/Shanghai","off":8.0,"dst":1},{"n":"揭阳","r":"广东","lat":23.5499,"lon":116.3728,"tz":"Asia/Shanghai","off":8.0,"dst":1},{"n":"云浮","r":"广东","lat":22.9151,"lon":112.0445,"tz":"Asia/Shanghai","off":8.0,"dst":1},{"n":"南宁","r":"广西","lat":22.817,"lon":108.3665,"tz":"Asia/Shanghai","off":8.0,"dst":1},{"n":"柳州","r":"广西","lat":24.3255,"lon":109.4281,"tz":"Asia/Shanghai","off":8.0,"dst":1},{"n":"桂林","r":"广西","lat":25.2742,"lon":110.2991,"tz":"Asia/Shanghai","off":8.0,"dst":1},{"n":"梧州","r":"广西","lat":23.4769,"lon":111.2791,"tz":"Asia/Shanghai","off":8.0,"dst":1},{"n":"北海","r":"广西","lat":21.4813,"lon":109.1199,"tz":"Asia/Shanghai","off":8.0,"dst":1},{"n":"防城港","r":"广西","lat":21.6869,"lon":108.3547,"tz":"Asia/Shanghai","off":8.0,"dst":1},{"n":"钦州","r":"广西","lat":21.9797,"lon":108.6541,"tz":"Asia/Shanghai","off":8.0,"dst":1},{"n":"贵港","r":"广西","lat":23.1115,"lon":109.5989,"tz":"Asia/Shanghai","off":8.0,"dst":1},{"n":"玉林","r":"广西","lat":22.6364,"lon":110.181,"tz":"Asia/Shanghai","off":8.0,"dst":1},{"n":"百色","r":"广西","lat":23.9022,"lon":106.6184,"tz":"Asia/Shanghai","off":8.0,"dst":1},{"n":"贺州","r":"广西","lat":24.4036,"lon":111.5668,"tz":"Asia/Shanghai","off":8.0,"dst":1},{"n":"河池","r":"广西","lat":24.6929,"lon":108.0853,"tz":"Asia/Shanghai","off":8.0,"dst":1},{"n":"来宾","r":"广西","lat":23.7503,"lon":109.2215,"tz":"Asia/Shanghai","off":8.0,"dst":1},{"n":"崇左","r":"广西","lat":22.3773,"lon":107.3649,"tz":"Asia/Shanghai","off":8.0,"dst":1},{"n":"海口","r":"海南","lat":20.044,"lon":110.1999,"tz":"Asia/Shanghai","off":8.0,"dst":1},{"n":"三亚","r":"海南","lat":18.2528,"lon":109.512,"tz":"Asia/Shanghai","off":8.0,"dst":1},{"n":"三沙","r":"海南","lat":16.8339,"lon":112.3335,"tz":"Asia/Shanghai","off":8.0,"dst":1},{"n":"儋州","r":"海南","lat":19.5209,"lon":109.5808,"tz":"Asia/Shanghai","off":8.0,"dst":1},{"n":"琼海","r":"海南","lat":19.2584,"lon":110.4746,"tz":"Asia/Shanghai","off":8.0,"dst":1},{"n":"万宁","r":"海南","lat":18.7953,"lon":110.3897,"tz":"Asia/Shanghai","off":8.0,"dst":1},{"n":"成都","r":"四川","lat":30.5728,"lon":104.0665,"tz":"Asia/Shanghai","off":8.0,"dst":1},{"n":"自贡","r":"四川","lat":29.339,"lon":104.7784,"tz":"Asia/Shanghai","off":8.0,"dst":1},{"n":"攀枝花","r":"四川","lat":26.5823,"lon":101.7186,"tz":"Asia/Shanghai","off":8.0,"dst":1},{"n":"泸州","r":"四川","lat":28.8718,"lon":105.4423,"tz":"Asia/Shanghai","off":8.0,"dst":1},{"n":"德阳","r":"四川","lat":31.1269,"lon":104.3979,"tz":"Asia/Shanghai","off":8.0,"dst":1},{"n":"绵阳","r":"四川","lat":31.4675,"lon":104.6791,"tz":"Asia/Shanghai","off":8.0,"dst":1},{"n":"广元","r":"四川","lat":32.4354,"lon":105.8434,"tz":"Asia/Shanghai","off":8.0,"dst":1},{"n":"遂宁","r":"四川","lat":30.5328,"lon":105.5929,"tz":"Asia/Shanghai","off":8.0,"dst":1},{"n":"内江","r":"四川","lat":29.5802,"lon":105.0584,"tz":"Asia/Shanghai","off":8.0,"dst":1},{"n":"乐山","r":"四川","lat":29.5521,"lon":103.7656,"tz":"Asia/Shanghai","off":8.0,"dst":1},{"n":"南充","r":"四川","lat":30.8378,"lon":106.1107,"tz":"Asia/Shanghai","off":8.0,"dst":1},{"n":"眉山","r":"四川","lat":30.0754,"lon":103.8485,"tz":"Asia/Shanghai","off":8.0,"dst":1},{"n":"宜宾","r":"四川","lat":28.7518,"lon":104.6434,"tz":"Asia/Shanghai","off":8.0,"dst":1},{"n":"广安","r":"四川","lat":30.456,"lon":106.6334,"tz":"Asia/Shanghai","off":8.0,"dst":1},{"n":"达州","r":"四川","lat":31.2096,"lon":107.468,"tz":"Asia/Shanghai","off":8.0,"dst":1},{"n":"雅安","r":"四川","lat":29.9805,"lon":103.0133,"tz":"Asia/Shanghai","off":8.0,"dst":1},{"n":"巴中","r":"四川","lat":31.8679,"lon":106.7475,"tz":"Asia/Shanghai","off":8.0,"dst":1},{"n":"资阳","r":"四川","lat":30.1289,"lon":104.6276,"tz":"Asia/Shanghai","off":8.0,"dst":1},{"n":"马尔康","r":"四川","lat":31.9057,"lon":102.2063,"tz":"Asia/Shanghai","off":8.0,"dst":1},{"n":"康定","r":"四川","lat":30.051,"lon":101.9625,"tz":"Asia/Shanghai","off":8.0,"dst":1},{"n":"西昌","r":"四川","lat":27.8964,"lon":102.2635,"tz":"Asia/Shanghai","off":8.0,"dst":1},{"n":"贵阳","r":"贵州","lat":26.647,"lon":106.6302,"tz":"Asia/Shanghai","off":8.0,"dst":1},{"n":"六盘水","r":"贵州","lat":26.5927,"lon":104.8304,"tz":"Asia/Shanghai","off":8.0,"dst":1},{"n":"遵义","r":"贵州","lat":27.7257,"lon":106.9274,"tz":"Asia/Shanghai","off":8.0,"dst":1},{"n":"安顺","r":"贵州","lat":26.2531,"lon":105.9476,"tz":"Asia/Shanghai","off":8.0,"dst":1},{"n":"毕节","r":"贵州","lat":27.2985,"lon":105.2917,"tz":"Asia/Shanghai","off":8.0,"dst":1},{"n":"铜仁","r":"贵州","lat":27.7315,"lon":109.1896,"tz":"Asia/Shanghai","off":8.0,"dst":1},{"n":"兴义","r":"贵州","lat":25.092,"lon":104.8955,"tz":"Asia/Shanghai","off":8.0,"dst":1},{"n":"凯里","r":"贵州","lat":26.5669,"lon":107.981,"tz":"Asia/Shanghai","off":8.0,"dst":1},{"n":"都匀","r":"贵州","lat":26.2594,"lon":107.5186,"tz":"Asia/Shanghai","off":8.0,"dst":1},{"n":"昆明","r":"云南","lat":25.0406,"lon":102.7123,"tz":"Asia/Shanghai","off":8.0,"dst":1},{"n":"曲靖","r":"云南","lat":25.49,"lon":103.7962,"tz":"Asia/Shanghai","off":8.0,"dst":1},{"n":"玉溪","r":"云南","lat":24.352,"lon":102.5465,"tz":"Asia/Shanghai","off":8.0,"dst":1},{"n":"保山","r":"云南","lat":25.112,"lon":99.1618,"tz":"Asia/Shanghai","off":8.0,"dst":1},{"n":"昭通","r":"云南","lat":27.3382,"lon":103.7175,"tz":"Asia/Shanghai","off":8.0,"dst":1},{"n":"丽江","r":"云南","lat":26.8721,"lon":100.2299,"tz":"Asia/Shanghai","off":8.0,"dst":1},{"n":"普洱","r":"云南","lat":22.8251,"lon":100.9665,"tz":"Asia/Shanghai","off":8.0,"dst":1},{"n":"临沧","r":"云南","lat":23.8866,"lon":100.087,"tz":"Asia/Shanghai","off":8.0,"dst":1},{"n":"楚雄","r":"云南","lat":25.0455,"lon":101.528,"tz":"Asia/Shanghai","off":8.0,"dst":1},{"n":"蒙自","r":"云南","lat":23.3668,"lon":103.3652,"tz":"Asia/Shanghai","off":8.0,"dst":1},{"n":"文山","r":"云南","lat":23.3985,"lon":104.215,"tz":"Asia/Shanghai","off":8.0,"dst":1},{"n":"景洪","r":"云南","lat":22.0082,"lon":100.7972,"tz":"Asia/Shanghai","off":8.0,"dst":1},{"n":"大理","r":"云南","lat":25.6065,"lon":100.2676,"tz":"Asia/Shanghai","off":8.0,"dst":1},{"n":"芒市","r":"云南","lat":24.4331,"lon":98.5849,"tz":"Asia/Shanghai","off":8.0,"dst":1},{"n":"泸水","r":"云南","lat":25.8535,"lon":98.8567,"tz":"Asia/Shanghai","off":8.0,"dst":1},{"n":"香格里拉","r":"云南","lat":27.8269,"lon":99.706,"tz":"Asia/Shanghai","off":8.0,"dst":1},{"n":"拉萨","r":"西藏","lat":29.6525,"lon":91.1172,"tz":"Asia/Shanghai","off":8.0,"dst":1},{"n":"日喀则","r":"西藏","lat":29.2669,"lon":88.8806,"tz":"Asia/Shanghai","off":8.0,"dst":1},{"n":"昌都","r":"西藏","lat":31.141,"lon":97.172,"tz":"Asia/Shanghai","off":8.0,"dst":1},{"n":"林芝","r":"西藏","lat":29.6491,"lon":94.3615,"tz":"Asia/Shanghai","off":8.0,"dst":1},{"n":"山南","r":"西藏","lat":29.2371,"lon":91.7731,"tz":"Asia/Shanghai","off":8.0,"dst":1},{"n":"那曲","r":"西藏","lat":31.4762,"lon":92.0512,"tz":"Asia/Shanghai","off":8.0,"dst":1},{"n":"阿里","r":"西藏","lat":32.501,"lon":80.1058,"tz":"Asia/Shanghai","off":8.0,"dst":1},{"n":"西安","r":"陕西","lat":34.3416,"lon":108.9398,"tz":"Asia/Shanghai","off":8.0,"dst":1},{"n":"铜川","r":"陕西","lat":34.8967,"lon":108.9451,"tz":"Asia/Shanghai","off":8.0,"dst":1},{"n":"宝鸡","r":"陕西","lat":34.3619,"lon":107.2375,"tz":"Asia/Shanghai","off":8.0,"dst":1},{"n":"咸阳","r":"陕西","lat":34.3296,"lon":108.709,"tz":"Asia/Shanghai","off":8.0,"dst":1},{"n":"渭南","r":"陕西","lat":34.4994,"lon":109.5098,"tz":"Asia/Shanghai","off":8.0,"dst":1},{"n":"延安","r":"陕西","lat":36.5854,"lon":109.4898,"tz":"Asia/Shanghai","off":8.0,"dst":1},{"n":"汉中","r":"陕西","lat":33.0675,"lon":107.0238,"tz":"Asia/Shanghai","off":8.0,"dst":1},{"n":"榆林","r":"陕西","lat":38.2852,"lon":109.7346,"tz":"Asia/Shanghai","off":8.0,"dst":1},{"n":"安康","r":"陕西","lat":32.6849,"lon":109.0293,"tz":"Asia/Shanghai","off":8.0,"dst":1},{"n":"商洛","r":"陕西","lat":33.8704,"lon":109.9404,"tz":"Asia/Shanghai","off":8.0,"dst":1},{"n":"兰州","r":"甘肃","lat":36.0611,"lon":103.8343,"tz":"Asia/Shanghai","off":8.0,"dst":1},{"n":"嘉峪关","r":"甘肃","lat":39.7731,"lon":98.2892,"tz":"Asia/Shanghai","off":8.0,"dst":1},{"n":"金昌","r":"甘肃","lat":38.5201,"lon":102.188,"tz":"Asia/Shanghai","off":8.0,"dst":1},{"n":"白银","r":"甘肃","lat":36.5448,"lon":104.1376,"tz":"Asia/Shanghai","off":8.0,"dst":1},{"n":"天水","r":"甘肃","lat":34.5809,"lon":105.7249,"tz":"Asia/Shanghai","off":8.0,"dst":1},{"n":"武威","r":"甘肃","lat":37.9283,"lon":102.638,"tz":"Asia/Shanghai","off":8.0,"dst":1},{"n":"张掖","r":"甘肃","lat":38.9259,"lon":100.4498,"tz":"Asia/Shanghai","off":8.0,"dst":1},{"n":"平凉","r":"甘肃","lat":35.5427,"lon":106.6651,"tz":"Asia/Shanghai","off":8.0,"dst":1},{"n":"酒泉","r":"甘肃","lat":39.7325,"lon":98.4945,"tz":"Asia/Shanghai","off":8.0,"dst":1},{"n":"庆阳","r":"甘肃","lat":35.7091,"lon":107.6436,"tz":"Asia/Shanghai","off":8.0,"dst":1},{"n":"定西","r":"甘肃","lat":35.5807,"lon":104.6263,"tz":"Asia/Shanghai","off":8.0,"dst":1},{"n":"陇南","r":"甘肃","lat":33.4008,"lon":104.9221,"tz":"Asia/Shanghai","off":8.0,"dst":1},{"n":"临夏","r":"甘肃","lat":35.6012,"lon":103.2105,"tz":"Asia/Shanghai","off":8.0,"dst":1},{"n":"合作","r":"甘肃","lat":34.986,"lon":102.911,"tz":"Asia/Shanghai","off":8.0,"dst":1},{"n":"敦煌","r":"甘肃","lat":40.1421,"lon":94.662,"tz":"Asia/Shanghai","off":8.0,"dst":1},{"n":"西宁","r":"青海","lat":36.6171,"lon":101.7782,"tz":"Asia/Shanghai","off":8.0,"dst":1},{"n":"海东","r":"青海","lat":36.5022,"lon":102.1043,"tz":"Asia/Shanghai","off":8.0,"dst":1},{"n":"格尔木","r":"青海","lat":36.4024,"lon":94.9033,"tz":"Asia/Shanghai","off":8.0,"dst":1},{"n":"德令哈","r":"青海","lat":37.3695,"lon":97.3608,"tz":"Asia/Shanghai","off":8.0,"dst":1},{"n":"玉树","r":"青海","lat":33.0052,"lon":97.0066,"tz":"Asia/Shanghai","off":8.0,"dst":1},{"n":"果洛","r":"青海","lat":34.4717,"lon":100.245,"tz":"Asia/Shanghai","off":8.0,"dst":1},{"n":"海南州","r":"青海","lat":36.2864,"lon":100.6203,"tz":"Asia/Shanghai","off":8.0,"dst":1},{"n":"海北","r":"青海","lat":36.9543,"lon":100.901,"tz":"Asia/Shanghai","off":8.0,"dst":1},{"n":"黄南","r":"青海","lat":35.5196,"lon":102.0152,"tz":"Asia/Shanghai","off":8.0,"dst":1},{"n":"银川","r":"宁夏","lat":38.4872,"lon":106.2309,"tz":"Asia/Shanghai","off":8.0,"dst":1},{"n":"石嘴山","r":"宁夏","lat":38.9841,"lon":106.3841,"tz":"Asia/Shanghai","off":8.0,"dst":1},{"n":"吴忠","r":"宁夏","lat":37.9975,"lon":106.1982,"tz":"Asia/Shanghai","off":8.0,"dst":1},{"n":"固原","r":"宁夏","lat":36.0159,"lon":106.2426,"tz":"Asia/Shanghai","off":8.0,"dst":1},{"n":"中卫","r":"宁夏","lat":37.5002,"lon":105.1967,"tz":"Asia/Shanghai","off":8.0,"dst":1},{"n":"乌鲁木齐","r":"新疆","lat":43.8256,"lon":87.6168,"tz":"Asia/Shanghai","off":8.0,"dst":1},{"n":"克拉玛依","r":"新疆","lat":45.5799,"lon":84.8892,"tz":"Asia/Shanghai","off":8.0,"dst":1},{"n":"吐鲁番","r":"新疆","lat":42.9513,"lon":89.1895,"tz":"Asia/Shanghai","off":8.0,"dst":1},{"n":"哈密","r":"新疆","lat":42.8185,"lon":93.5149,"tz":"Asia/Shanghai","off":8.0,"dst":1},{"n":"昌吉","r":"新疆","lat":44.0112,"lon":87.3082,"tz":"Asia/Shanghai","off":8.0,"dst":1},{"n":"博乐","r":"新疆","lat":44.9006,"lon":82.0662,"tz":"Asia/Shanghai","off":8.0,"dst":1},{"n":"库尔勒","r":"新疆","lat":41.7259,"lon":86.1746,"tz":"Asia/Shanghai","off":8.0,"dst":1},{"n":"阿克苏","r":"新疆","lat":41.1688,"lon":80.2606,"tz":"Asia/Shanghai","off":8.0,"dst":1},{"n":"阿图什","r":"新疆","lat":39.7161,"lon":76.1683,"tz":"Asia/Shanghai","off":8.0,"dst":1},{"n":"喀什","r":"新疆","lat":39.4704,"lon":75.9898,"tz":"Asia/Shanghai","off":8.0,"dst":1},{"n":"和田","r":"新疆","lat":37.1142,"lon":79.9222,"tz":"Asia/Shanghai","off":8.0,"dst":1},{"n":"伊宁","r":"新疆","lat":43.9169,"lon":81.3242,"tz":"Asia/Shanghai","off":8.0,"dst":1},{"n":"塔城","r":"新疆","lat":46.7453,"lon":82.9803,"tz":"Asia/Shanghai","off":8.0,"dst":1},{"n":"阿勒泰","r":"新疆","lat":47.8449,"lon":88.1413,"tz":"Asia/Shanghai","off":8.0,"dst":1},{"n":"石河子","r":"新疆","lat":44.3065,"lon":86.0804,"tz":"Asia/Shanghai","off":8.0,"dst":1},{"n":"阿拉尔","r":"新疆","lat":40.5471,"lon":81.2807,"tz":"Asia/Shanghai","off":8.0,"dst":1},{"n":"香港","r":"香港","lat":22.3193,"lon":114.1694,"tz":"Asia/Hong_Kong","off":8.0,"dst":0},{"n":"澳门","r":"澳门","lat":22.1987,"lon":113.5439,"tz":"Asia/Macau","off":8.0,"dst":0},{"n":"台北","r":"台湾","lat":25.033,"lon":121.5654,"tz":"Asia/Taipei","off":8.0,"dst":0},{"n":"新北","r":"台湾","lat":25.012,"lon":121.4657,"tz":"Asia/Taipei","off":8.0,"dst":0},{"n":"桃园","r":"台湾","lat":24.9936,"lon":121.301,"tz":"Asia/Taipei","off":8.0,"dst":0},{"n":"台中","r":"台湾","lat":24.1477,"lon":120.6736,"tz":"Asia/Taipei","off":8.0,"dst":0},{"n":"台南","r":"台湾","lat":22.9999,"lon":120.2269,"tz":"Asia/Taipei","off":8.0,"dst":0},{"n":"高雄","r":"台湾","lat":22.6273,"lon":120.3014,"tz":"Asia/Taipei","off":8.0,"dst":0},{"n":"基隆","r":"台湾","lat":25.1276,"lon":121.7392,"tz":"Asia/Taipei","off":8.0,"dst":0},{"n":"新竹","r":"台湾","lat":24.8138,"lon":120.9675,"tz":"Asia/Taipei","off":8.0,"dst":0},{"n":"嘉义","r":"台湾","lat":23.4801,"lon":120.4491,"tz":"Asia/Taipei","off":8.0,"dst":0},{"n":"花莲","r":"台湾","lat":23.9872,"lon":121.6015,"tz":"Asia/Taipei","off":8.0,"dst":0},{"n":"台东","r":"台湾","lat":22.7583,"lon":121.1444,"tz":"Asia/Taipei","off":8.0,"dst":0},{"n":"东京","r":"日本","lat":35.6762,"lon":139.6503,"tz":"Asia/Tokyo","off":9.0,"dst":0},{"n":"大阪","r":"日本","lat":34.6937,"lon":135.5023,"tz":"Asia/Tokyo","off":9.0,"dst":0},{"n":"首尔","r":"韩国","lat":37.5665,"lon":126.978,"tz":"Asia/Seoul","off":9.0,"dst":0},{"n":"新加坡","r":"新加坡","lat":1.3521,"lon":103.8198,"tz":"Asia/Singapore","off":8.0,"dst":0},{"n":"吉隆坡","r":"马来西亚","lat":3.139,"lon":101.6869,"tz":"Asia/Kuala_Lumpur","off":8.0,"dst":0},{"n":"曼谷","r":"泰国","lat":13.7563,"lon":100.5018,"tz":"Asia/Bangkok","off":7.0,"dst":0},{"n":"胡志明市","r":"越南","lat":10.8231,"lon":106.6297,"tz":"Asia/Ho_Chi_Minh","off":7.0,"dst":0},{"n":"雅加达","r":"印度尼西亚","lat":-6.2088,"lon":106.8456,"tz":"Asia/Jakarta","off":7.0,"dst":0},{"n":"马尼拉","r":"菲律宾","lat":14.5995,"lon":120.9842,"tz":"Asia/Manila","off":8.0,"dst":0},{"n":"新德里","r":"印度","lat":28.6139,"lon":77.209,"tz":"Asia/Kolkata","off":5.5,"dst":0},{"n":"迪拜","r":"阿联酋","lat":25.2048,"lon":55.2708,"tz":"Asia/Dubai","off":4.0,"dst":0},{"n":"悉尼","r":"澳大利亚","lat":-33.8688,"lon":151.2093,"tz":"Australia/Sydney","off":10.0,"dst":0},{"n":"墨尔本","r":"澳大利亚","lat":-37.8136,"lon":144.9631,"tz":"Australia/Melbourne","off":10.0,"dst":0},{"n":"布里斯班","r":"澳大利亚","lat":-27.4698,"lon":153.0251,"tz":"Australia/Brisbane","off":10.0,"dst":0},{"n":"珀斯","r":"澳大利亚","lat":-31.9505,"lon":115.8605,"tz":"Australia/Perth","off":8.0,"dst":0},{"n":"奥克兰","r":"新西兰","lat":-36.8485,"lon":174.7633,"tz":"Pacific/Auckland","off":12.0,"dst":0},{"n":"伦敦","r":"英国","lat":51.5074,"lon":-0.1278,"tz":"Europe/London","off":0.0,"dst":0},{"n":"巴黎","r":"法国","lat":48.8566,"lon":2.3522,"tz":"Europe/Paris","off":1.0,"dst":0},{"n":"柏林","r":"德国","lat":52.52,"lon":13.405,"tz":"Europe/Berlin","off":1.0,"dst":0},{"n":"法兰克福","r":"德国","lat":50.1109,"lon":8.6821,"tz":"Europe/Berlin","off":1.0,"dst":0},{"n":"慕尼黑","r":"德国","lat":48.1351,"lon":11.582,"tz":"Europe/Berlin","off":1.0,"dst":0},{"n":"苏黎世","r":"瑞士","lat":47.3769,"lon":8.5417,"tz":"Europe/Zurich","off":1.0,"dst":0},{"n":"阿姆斯特丹","r":"荷兰","lat":52.3676,"lon":4.9041,"tz":"Europe/Amsterdam","off":1.0,"dst":0},{"n":"米兰","r":"意大利","lat":45.4642,"lon":9.19,"tz":"Europe/Rome","off":1.0,"dst":0},{"n":"马德里","r":"西班牙","lat":40.4168,"lon":-3.7038,"tz":"Europe/Madrid","off":1.0,"dst":0},{"n":"莫斯科","r":"俄罗斯","lat":55.7558,"lon":37.6173,"tz":"Europe/Moscow","off":3.0,"dst":0},{"n":"纽约","r":"美国","lat":40.7128,"lon":-74.006,"tz":"America/New_York","off":-5.0,"dst":0},{"n":"波士顿","r":"美国","lat":42.3601,"lon":-71.0589,"tz":"America/New_York","off":-5.0,"dst":0},{"n":"华盛顿","r":"美国","lat":38.9072,"lon":-77.0369,"tz":"America/New_York","off":-5.0,"dst":0},{"n":"芝加哥","r":"美国","lat":41.8781,"lon":-87.6298,"tz":"America/Chicago","off":-6.0,"dst":0},{"n":"休斯敦","r":"美国","lat":29.7604,"lon":-95.3698,"tz":"America/Chicago","off":-6.0,"dst":0},{"n":"洛杉矶","r":"美国","lat":34.0522,"lon":-118.2437,"tz":"America/Los_Angeles","off":-8.0,"dst":0},{"n":"旧金山","r":"美国","lat":37.7749,"lon":-122.4194,"tz":"America/Los_Angeles","off":-8.0,"dst":0},{"n":"西雅图","r":"美国","lat":47.6062,"lon":-122.3321,"tz":"America/Los_Angeles","off":-8.0,"dst":0},{"n":"多伦多","r":"加拿大","lat":43.6532,"lon":-79.3832,"tz":"America/Toronto","off":-5.0,"dst":0},{"n":"温哥华","r":"加拿大","lat":49.2827,"lon":-123.1207,"tz":"America/Vancouver","off":-8.0,"dst":0},{"n":"圣保罗","r":"巴西","lat":-23.5505,"lon":-46.6333,"tz":"America/Sao_Paulo","off":-3.0,"dst":0}],"ditiansui":{"甲":{"el":"阳木","label":"参天栋梁","verse":"甲木参天，脱胎要火。春不容金，秋不容土。火炽乘龙，水宕骑虎。地润天和，植立千古。","essence":"阳木喜向阳舒发与适度雕琢；春寒忌重金劈嫩木，夏旱喜辰湿润根，冬水泛滥赖寅木纳水。"},"乙":{"el":"阴木","label":"柔韧藤萝","verse":"乙木虽柔，刲羊解牛。怀丁抱丙，跨凤乘猴。虚湿之地，骑马亦忧。藤萝系甲，可春可秋。","essence":"阴木重阳光雨露相济（丙癸调候）与通根盘结；见甲木借势则四季皆能耐受风霜。"},"丙":{"el":"阳火","label":"煌煌太阳","verse":"丙火猛烈，欺霜侮雪。能煅庚金，逢辛反怯。土众成慈，水猖显节。虎马犬乡，甲木若来，必当焚灭。","essence":"太阳之火普照万物，最喜壬水江河辉映成象；忌重土晦光，亦防寅午戌火局焚木过燥。"},"丁":{"el":"阴火","label":"寒夜灯烛","verse":"丁火柔中，内性昭融。抱乙而孝，合壬而忠。旺而不烈，衰而不穷。如有嫡母，可秋可冬。","essence":"灯烛炉冶之火贵在薪传不绝；得甲木嫡母引生、庚金劈甲助燃，纵处秋冬寒夜亦能长明。"},"戊":{"el":"阳土","label":"霞帔城垣","verse":"戊土固重，既中且正。静翕动辟，万物司命。水润物生，火燥物病。若在艮坤，怕冲宜静。","essence":"高亢堤岸之土首重寒暖燥湿平衡：冬寒非丙不暖，夏燥非癸壬不润，土重顽厚必藉甲木疏劈。"},"己":{"el":"阴土","label":"膏腴田园","verse":"己土卑湿，中正蓄藏。不愁木盛，不畏水狂。火少火晦，金多金光。若要物旺，宜助宜帮。","essence":"田园稼穑之土包容蓄藏，最喜丙火阳光温煦与癸水雨露滋润交相涵养，帮扶得宜则万物丰茂。"},"庚":{"el":"阳金","label":"百炼剑戟","verse":"庚金带煞，刚健为最。得水而清，得火而锐。土润则生，土干则脆。能赢甲兄，输于乙妹。","essence":"刚健肃杀之矿剑，旺则喜丁火锻炼成锋、甲木引丁，或得壬水泄秀生清；最忌燥土脆金或厚土埋光。"},"辛":{"el":"阴金","label":"温润珠玉","verse":"辛金软弱，温润而清。畏土之叠，乐水之盈。能扶社稷，能救生灵。热则喜母，寒则喜丁。","essence":"首饰珠玉之金贵在清澈晶莹，一生最乐壬水淘洗呈金白水清之象，切忌重戊厚土埋没灵光。"},"壬":{"el":"阳水","label":"奔流江河","verse":"壬水通河，能泄金气。刚中之德，周流不滞。通根透癸，冲天奔地。化则有情，从则相济。","essence":"江河湖海之水喜源远流长；水弱赖庚辛发源，水旺冲奔必用戊土筑堤制衡、丙火照暖融冰。"},"癸":{"el":"阴水","label":"春霖雨露","verse":"癸水至弱，达于天津。得龙而运，功化斯神。不愁火土，不论庚辛。合戊见火，化象斯真。","essence":"雨露溪涧之水清灵细腻，弱则倚辛庚发源滋扶，寒冬凝冰则专取丙火阳光解冻化气。"}},"qiongtong":{"甲寅":{"season":"孟春余寒","gods":["丙","癸"],"excerpt":"春月之木，余寒犹存。得丙癸逢，富贵双全；癸藏丙透，名寒木向阳。","summary":"初春木嫩尚带寒意，先借丙火暖局舒枝，次取癸水润根。"},"甲卯":{"season":"仲春帝旺","gods":["庚","丙","丁"],"excerpt":"二月甲木，庚金得所，名阳刃架杀。木旺宜火之光辉，秋闱可试。","summary":"仲春阳刃当权，木气极盛，宜庚金修裁配丁火制炼，或丙丁吐秀。"},"甲辰":{"season":"季春退气","gods":["庚","丁","壬"],"excerpt":"三月甲木，木气渐退，先取庚金，次用壬水，得金而制，名曰有情。","summary":"暮春湿土当令，木老宜庚金斫削成器，水火相佐。"},"甲巳":{"season":"孟夏枯焦","gods":["癸","丁","庚"],"excerpt":"四月甲木，退气枯焦，先取癸水润局，次用丁火制庚。","summary":"初夏火炎叶燥，首急癸水润根解渴，再配庚丁雕琢。"},"甲午":{"season":"仲夏火炽","gods":["癸","丁","庚"],"excerpt":"五月甲木，木性虚焦，癸水为主；无癸用丁，亦宜运行北地。","summary":"仲夏火旺木焚，以癸水雨露护根为第一急务，庚金发水源佐之。"},"甲未":{"season":"季夏燥热","gods":["癸","庚","丁"],"excerpt":"六月甲木，木性虚焦，上半月同五月用癸，下半月金气渐生，用庚劈甲引丁。","summary":"小暑燥热重癸水滋润；大暑后木老气退，可取庚丁成材。"},"甲申":{"season":"孟秋绝地","gods":["庚","丁","壬"],"excerpt":"七月甲木，外绝内生，先取庚金，次用丁火煅制，伤官制杀。","summary":"初秋肃杀金旺，死木喜庚金斧斤劈削、丁火炼金成栋梁。"},"甲酉":{"season":"仲秋金锐","gods":["丁","庚","丙"],"excerpt":"八月甲木，木囚金旺，丁火为先，次用丙火，庚金劈甲引丁。","summary":"仲秋金气正锐，必赖丁火制金护木、丙火调暖秋凉。"},"甲戌":{"season":"季秋土燥","gods":["庚","甲","丁","壬","癸"],"excerpt":"九月甲木，土旺者用甲木，木旺者用庚金，丁壬癸水困土润燥佐之。","summary":"深秋燥土秉令，视木土强弱分用比劫疏土或庚丁裁成，水润枯燥。"},"甲亥":{"season":"孟冬水泛","gods":["庚","丁","丙","戊"],"excerpt":"十月甲木，庚金为君，丁火为佐，丙火次之，忌壬水泛木，须戊土制水。","summary":"初冬长生水旺，防壬水漂木，宜戊土止水、丙火向阳、庚丁造器。"},"甲子":{"season":"仲冬冰寒","gods":["丁","庚","丙"],"excerpt":"十一月甲木，木性生寒，丁先庚后，丙火佐之；支见巳寅，寒木得暖。","summary":"严冬水冷木冻，印绶不生寒木，急需丙丁火通根解冻暖局。"},"甲丑":{"season":"季冬冻土","gods":["丁","庚","丙"],"excerpt":"十二月甲木，天寒地冻，木性极寒，丁火必不可少，通根巳寅，庚劈甲引丁。","summary":"腊月冰雪凝结，以庚劈甲引丁火温煦为回春枢纽。"},"乙寅":{"season":"孟春寒藤","gods":["丙","癸"],"excerpt":"正月乙木，非丙不暖，虽有癸水，恐凝寒气，故取丙火为先，癸水次之。","summary":"早春藤萝畏余寒，首重丙火照暖向阳，癸水微润即可。"},"乙卯":{"season":"仲春建禄","gods":["丙","癸"],"excerpt":"二月乙木，阳气渐升，木不寒矣，以丙为君，癸为臣，丙癸两透，不透庚金，大贵。","summary":"仲春芝兰繁茂，喜丙火宣发秀气、癸水滋培根苗。"},"乙辰":{"season":"季春湿润","gods":["癸","丙","戊"],"excerpt":"三月乙木，阳气愈炽，先取癸水，次用丙火；水多见己，只取丙戊。","summary":"季春根深气足，取癸水滋养、丙火发荣；若辰湿水盛则喜丙戊。"},"乙巳":{"season":"孟夏伤官","gods":["癸"],"excerpt":"四月乙木，自有丙火伤官，取癸水为尊，专以癸水润木调候。","summary":"巳月丙火司权，花草萎旱，专取癸水雨露救燥。"},"乙午":{"season":"仲夏焦旱","gods":["癸","丙"],"excerpt":"五月乙木，丁火司权，禾稼俱旱，上半月专用癸水，下半月丙癸并用。","summary":"仲夏火旺叶焦，必赖癸水透干通根解炎润局。"},"乙未":{"season":"季夏墓库","gods":["癸","丙"],"excerpt":"六月乙木，木性且燥且退，支成火局癸水为要；柱多金水则反以丙火为尊。","summary":"三伏燥土耗木，常规首取癸水润泽；唯金水多时方用丙火。"},"乙申":{"season":"孟秋官旺","gods":["丙","癸","己"],"excerpt":"七月乙木，庚金司令，月垣庚旺，专用丙火暖局制金，癸水化杀滋扶，己土垫金。","summary":"初秋金强木弱，借丙火暖局制官、癸水化庚生乙。"},"乙酉":{"season":"仲秋绝地","gods":["癸","丙","丁"],"excerpt":"八月乙木，芝兰禾稼均退，上半月癸先丙后，秋分后寒气渐增，丙先癸后。","summary":"酉月辛金七杀当令，白露后重癸化杀，秋分后重丙暖局。"},"乙戌":{"season":"季秋枯叶","gods":["癸","辛"],"excerpt":"九月乙木，根枯叶落，必赖癸水滋养；如见甲申时，名藤萝系甲。","summary":"季秋燥土当权，喜癸水滋根、辛金发水源，逢甲木倚靠尤稳。"},"乙亥":{"season":"孟冬水旺","gods":["丙","戊"],"excerpt":"十月乙木，木不受气，而壬水司令，取丙为用，戊土次之，以制旺水。","summary":"亥月水冷木浮，专用丙火向阳暖水，水盛佐戊土筑堤。"},"乙子":{"season":"仲冬寒谷","gods":["丙"],"excerpt":"十一月乙木，花木寒冻，一阳来复，专用丙火解冻，忌癸水出干冻木。","summary":"冬至严寒，癸水反成冰霜冻根，唯有丙火太阳可令寒谷回春。"},"乙丑":{"season":"季冬冰霜","gods":["丙"],"excerpt":"十二月乙木，木寒宜丙，有寒谷回春之象，得一丙透，无癸出破格，科甲有准。","summary":"腊月冻土寒木，专取丙火通根解冻，最忌壬癸混透灭丙。"},"丙寅":{"season":"孟春长生","gods":["壬","庚"],"excerpt":"正月丙火，三阳开泰，火气渐炎，壬水为尊，庚金佐之，壬庚两透，科甲定然。","summary":"寅月木生火旺，得壬水既济映照、庚金发水源，气势清朗。"},"丙卯":{"season":"仲春木盛","gods":["壬","己"],"excerpt":"二月丙火，阳气舒升，专用壬水，水多用戊制之，无壬次取己土混癸。","summary":"卯月印旺生身，喜壬水映衬太阳光辉，防木多火塞。"},"丙辰":{"season":"季春食旺","gods":["壬","甲"],"excerpt":"三月丙火，气渐炎升，戊土司权晦火，专用壬水，甲木佐之以疏厚土。","summary":"辰月戊土泄气晦光，首取壬水映照，并以甲木疏辟重土。"},"丙巳":{"season":"孟夏建禄","gods":["壬","庚","癸"],"excerpt":"四月丙火，建禄乘权，火势炎炎，壬水解炎威，庚金发水源，不见戊制为妙。","summary":"巳月禄地炎烈，急需壬水通根庚申以成水火既济。"},"丙午":{"season":"仲夏阳刃","gods":["壬","庚"],"excerpt":"五月丙火，阳刃极旺，壬庚高透方妙；无壬用癸，终属清寒异路。","summary":"仲夏烈日当空，唯壬水江河配庚金源头可制炎威显奇局。"},"丙未":{"season":"季夏退气","gods":["壬","庚"],"excerpt":"六月丙火，三伏退气，己土泄气晦光，仍以壬水为用，庚金辅壬。","summary":"大暑己土伤官晦火，喜壬水涤土映日、庚金生水。"},"丙申":{"season":"孟秋西斜","gods":["壬","戊"],"excerpt":"七月丙火，太阳转西，阳气衰矣，日近西山，见壬映照光辉，水多用戊堤防。","summary":"申月金旺水生，壬水映出落霞千里，水太盛则以戊土制衡。"},"丙酉":{"season":"仲秋日暮","gods":["壬","癸"],"excerpt":"八月丙火，日近黄昏，丙之余光存乎湖海，仍用壬水辅映，四柱多丙，一壬高透为奇。","summary":"酉月死地气弱，得比劫帮扶配壬水波光映照方显精神。"},"丙戌":{"season":"季秋入墓","gods":["甲","壬"],"excerpt":"九月丙火，火气入墓，最忌土晦光，必先用甲木疏土，次取壬水映照。","summary":"戌月燥土重重易晦火光，先借甲木破土引火，再用壬水相映。"},"丙亥":{"season":"孟冬绝地","gods":["甲","戊","庚"],"excerpt":"十月丙火，太阳失令，壬水秉权，水旺用戊制，木旺宜庚佐，火弱必赖甲生。","summary":"亥月七杀当权克身，急需甲木化壬生丙，或戊土止水护火。"},"丙子":{"season":"仲冬雪映","gods":["壬","戊","甲"],"excerpt":"十一月丙火，气近二阳，冬至一阳生，雪映日光，仍可用壬，水猖必藉戊甲。","summary":"子月水旺火弱，原局有甲木通根生扶或戊土制水则晴雪生辉。"},"丙丑":{"season":"季冬二阳","gods":["壬","甲"],"excerpt":"十二月丙火，气进二阳，侮雪欺霜，喜壬为用，土多不可少甲。","summary":"丑月湿土晦光，先用甲木疏丑土生丙，身强再见壬水清贵。"},"丁寅":{"season":"孟春印旺","gods":["甲","庚"],"excerpt":"正月丁火，甲木当权，非庚不能劈甲，何以引丁？姑用庚金，甲庚俱全为上。","summary":"寅月湿木塞火，必赖庚金劈开甲木，方能引燃丁火真机。"},"丁卯":{"season":"仲春湿乙","gods":["庚","甲"],"excerpt":"二月丁火，湿乙伤丁，先用庚金去乙，次用甲木引丁，庚甲两全，科甲有准。","summary":"卯月乙木偏印太繁反掩火苗，喜庚金裁乙劈甲以续薪火。"},"丁辰":{"season":"季春伤官","gods":["甲","庚"],"excerpt":"三月丁火，戊土司令泄弱丁气，先用甲木引丁制土，次看庚金劈甲。","summary":"辰月湿土泄火，首取甲木疏土生丁，庚金佐甲。"},"丁巳":{"season":"孟夏帝旺","gods":["甲","庚"],"excerpt":"四月丁火，乘旺不烈，取甲引丁，必用庚劈甲，忌癸水伤丁。","summary":"巳月丙火夺光，丁火仍喜甲庚相配以固独立薪源。"},"丁午":{"season":"仲夏建禄","gods":["壬","庚","癸"],"excerpt":"五月丁火，建禄旺相，火炎木焦，若支成火局，取壬癸济之，庚金发水源。","summary":"仲夏火炽熔金焚木，局炎者急需壬癸水透干配庚金调候。"},"丁未":{"season":"季夏退柔","gods":["甲","壬","庚"],"excerpt":"六月丁火，阴柔退气，但值三伏生寒，仍用甲木劈引，庚壬佐之。","summary":"未月燥土泄气，赖甲木生扶疏土，兼取庚壬润局。"},"丁申":{"season":"孟秋财旺","gods":["甲","庚","丙"],"excerpt":"七月丁火，退气柔弱，专用甲木引丁，庚金劈甲，丙火暖金晒甲。","summary":"申月金旺火衰，以甲木嫡母引丁炼庚为正格。"},"丁酉":{"season":"仲秋长生","gods":["甲","庚","丙"],"excerpt":"八月丁火，精气愈衰，辛金司权，仍以甲庚丙并用，借丙暖金，甲木引丁。","summary":"酉月财多身弱，得甲木生丁、庚劈甲木则炉火有源。"},"丁戌":{"season":"季秋伤尽","gods":["甲","戊","庚"],"excerpt":"九月丁火，戊土司权，泄气太重，先用甲木破土，次取庚金劈甲。","summary":"戌月土重耗火，急赖甲木制戊生丁，防墓库闭塞。"},"丁亥":{"season":"孟冬官旺","gods":["甲","庚"],"excerpt":"十月丁火，水旺火灭，专用甲木嫡母化壬引丁，庚金劈甲佐之。","summary":"亥月壬水司权，甲木既化旺水又生丁火，为一局枢纽。"},"丁子":{"season":"仲冬杀重","gods":["甲","庚"],"excerpt":"十一月丁火，癸水司权，非甲不生，非庚不劈，甲庚两透方许富贵。","summary":"严冬癸水灭灯，唯甲木护火化杀、庚金劈薪可保灯焰不熄。"},"丁丑":{"season":"季冬寒墓","gods":["甲","庚"],"excerpt":"十二月丁火，寒冬灯烛微茫，仍以甲木为尊，庚金劈甲为佐。","summary":"丑月湿冻晦火，必得甲木透干通根引生，方免晦暗。"},"戊寅":{"season":"孟春杀旺","gods":["丙","甲","癸"],"excerpt":"正月戊土，无丙不暖，无甲不灵，无癸不润；先丙次甲，次取癸水相济。","summary":"早春大地余寒，首取丙火化杀暖土，癸水微润，甲木疏松。"},"戊卯":{"season":"仲春官盛","gods":["丙","甲","癸"],"excerpt":"二月戊土，木气极盛，官杀会党，先用丙火化木暖土，次取甲癸参酌。","summary":"卯月木旺克土，丙火印绶通关化木生土最为紧要。"},"戊辰":{"season":"季春当权","gods":["甲","丙","癸"],"excerpt":"三月戊土，戊土司权，土旺重厚，先用甲木疏劈，次取丙火照暖、癸水润泽。","summary":"辰月比肩叠重，无甲木疏劈则成顽土，佐丙癸则生机盎然。"},"戊巳":{"season":"孟夏建禄","gods":["甲","丙","癸"],"excerpt":"四月戊土，阳气发升，火炎土燥，先用甲木疏劈，次取癸水滋润。","summary":"巳月火旺土焦，急需癸水润燥，并以甲木疏通板结。"},"戊午":{"season":"仲夏帝旺","gods":["壬","甲","丙"],"excerpt":"五月戊土，仲夏火炎，旱田燥裂，调候以壬水为急，甲木辅壬破土，忌戊己杂乱。","summary":"午月印旺烤土，非壬水大江灌溉不能解酷暑旱象。"},"戊未":{"season":"季夏燥厚","gods":["癸","丙","甲"],"excerpt":"六月戊土，大暑土燥，首取癸水润土，次用丙火，土厚再佐甲木疏通。","summary":"未月干土燥热，首重癸水辛金润局，甲木疏厚土。"},"戊申":{"season":"孟秋食旺","gods":["丙","癸","甲"],"excerpt":"七月戊土，寒气渐增，食神泄气，先用丙火温土，次用癸水滋润，甲木疏劈。","summary":"申月金旺盗泄土气，先赖丙火生扶温煦，癸甲辅佐。"},"戊酉":{"season":"仲秋伤官","gods":["丙","癸"],"excerpt":"八月戊土，金泄身寒，赖丙照暖，喜水滋润；丙癸两透，富贵清高。","summary":"酉月伤官极旺泄身，非丙火印星不暖不固，配癸水清润。"},"戊戌":{"season":"季秋固重","gods":["甲","丙","癸"],"excerpt":"九月戊土，当权固重，不可专用丙，先看甲木疏土，次取癸水润燥，丙火参用。","summary":"戌月燥土高亢顽固，必先用甲木破土立局，再以癸水滋润。"},"戊亥":{"season":"孟冬水荡","gods":["甲","丙"],"excerpt":"十月戊土，时值小阳，水旺土荡，非甲不灵，非丙不暖，甲丙两出为上。","summary":"亥月财多身弱且寒，急需丙火通根暖土实身，甲木生丙。"},"戊子":{"season":"仲冬冰冻","gods":["丙","甲"],"excerpt":"十一月戊土，严冬冰冻，丙火为尊，甲木为佐；丙甲两透，桃浪仙风。","summary":"子月天寒地冻财旺身轻，丙火太阳解冻生身乃唯一命脉。"},"戊丑":{"season":"季冬湿寒","gods":["丙","甲"],"excerpt":"十二月戊土，严寒湿泥，丙火最为尊贵，甲木辅丙生火疏土。","summary":"丑月冰湿凝土，专取丙火照暖融冰，甲木疏土引火。"},"己寅":{"season":"孟春寒田","gods":["丙","庚","甲"],"excerpt":"正月己土，田园犹冻，丙火暖土为尊，木盛则佐庚金制甲，雨露取癸参酌。","summary":"寅月甲木正官司令而土寒，首取丙火化官暖田。"},"己卯":{"season":"仲春杀旺","gods":["甲","癸","丙"],"excerpt":"二月己土，阳气渐升，万物出土，先取甲木疏辟，忌合化土，次用癸丙。","summary":"卯月乙木七杀当权，喜丙火化杀暖局、癸水润苗。"},"己辰":{"season":"季春湿厚","gods":["丙","癸","甲"],"excerpt":"三月己土，春深土厚，先丙暖培，次癸滋润，土盛再用甲疏。","summary":"辰月劫财帮身而湿气重，先用丙火暄暖，再配癸甲成稼穑。"},"己巳":{"season":"孟夏炎燥","gods":["癸","丙"],"excerpt":"四月己土，火炎土燥，调候不能无癸，发荣不能无丙，癸丙相济如雨后晴霞。","summary":"巳月丙火司权烤干田园，以癸水甘霖润土为第一要务。"},"己午":{"season":"仲夏建禄","gods":["癸","丙"],"excerpt":"五月己土，禾稼当旺而旱燥，专取癸水甘霖，次用丙火阳光普照。","summary":"午月火旺土焦，必得癸水透干辛金发源，方免旱裂。"},"己未":{"season":"季夏三伏","gods":["癸","丙"],"excerpt":"六月己土，三伏燥土，先取癸水润泽，次用丙火暖局，辛金发水源更妙。","summary":"未月比肩旺而燥烈，急需癸水辛金润泽降燥。"},"己申":{"season":"孟秋伤官","gods":["丙","癸"],"excerpt":"七月己土，庚金司权泄气，万物收成，取丙火温土制金，癸水润金培土。","summary":"申月伤官泄气渐凉，借丙火生土暖局、癸水涵养。"},"己酉":{"season":"仲秋长生","gods":["丙","癸"],"excerpt":"八月己土，辛金司令盗气，外虚内寒，先取丙火制金暖土，次用癸水还魂。","summary":"酉月食神旺泄，取丙火正印温土护身，配癸水偏财相济。"},"己戌":{"season":"季秋顽厚","gods":["甲","丙","癸"],"excerpt":"九月己土，九秋土盛顽厚，宜甲木疏之，次用丙癸温润相济。","summary":"戌月劫财重厚且燥，先用甲木疏辟，再取癸水润燥、丙火温培。"},"己亥":{"season":"孟冬泥泞","gods":["丙","甲","戊"],"excerpt":"十月己土，水旺湿泥，非丙暖不生，水太盛则佐戊土堤防，木佐丙火。","summary":"亥月财旺荡土，首重丙火暖干湿泥，水狂则借戊土筑堤。"},"己子":{"season":"仲冬冰泥","gods":["丙","甲","戊"],"excerpt":"十一月己土，寒湿冰冻，专取丙火解冻为命脉，水多须戊土帮扶，甲木辅丙。","summary":"子月严寒财多，无丙火则田园冰封毫无生机。"},"己丑":{"season":"季冬冻湿","gods":["丙","甲","戊"],"excerpt":"十二月己土，湿泥寒凝，非丙火照暖万难生发，忌壬癸出干冻扑丙火。","summary":"丑月湿寒至极，专取丙火通根暖局，甲木引火疏土。"},"庚寅":{"season":"孟春绝地","gods":["戊","甲","壬","丙","丁"],"excerpt":"正月庚金，木旺金绝，土暖润生金，或用丙暖庚性，或用丁甲煅炼成器。","summary":"寅月财旺身弱余寒在，视身强弱分取丙戊温生或丁甲锻炼。"},"庚卯":{"season":"仲春胎地","gods":["丁","甲","庚","丙"],"excerpt":"二月庚金，当令之乙见庚留情，暗强用丁火，甲木引丁，庚劈甲。","summary":"卯月乙木暗合庚金，喜丁火锻炼、甲木引火以立锋芒。"},"庚辰":{"season":"季春养地","gods":["甲","丁","壬","癸"],"excerpt":"三月庚金，戊土司权，顽土埋金，先用甲疏厚土，次取丁火锻炼，水多方用土。","summary":"辰月湿土偏印叠重易埋金光，首取甲木破土，再用丁火炼金或壬水淘洗。"},"庚巳":{"season":"孟夏长生","gods":["壬","戊","丙","丁"],"excerpt":"四月庚金，长生之地，丙火亦旺，专用壬水制煞调候，次取戊土暗生，丁火煅金。","summary":"巳月七杀熔金，急需壬水调候制炎护金，润土暗生。"},"庚午":{"season":"仲夏沐浴","gods":["壬","癸"],"excerpt":"五月庚金，丁火旺烈，庚金败地，专用壬水，癸又次之，须支见庚辛通根。","summary":"午月官杀烈火销金，必得壬癸水透干制火调候、支通申酉金根。"},"庚未":{"season":"季夏冠带","gods":["丁","甲"],"excerpt":"六月庚金，三伏生寒，顽钝极矣，先用丁火煅炼，次取甲木引丁。","summary":"大暑退炎进金，土旺生金易钝，取丁甲炼金疏土；若原局炎燥仍参壬癸。"},"庚申":{"season":"孟秋建禄","gods":["丁","甲"],"excerpt":"七月庚金，建禄刚锐极矣，专用丁火煅炼成剑戟，次取甲木引丁，无水混局为贵。","summary":"申月顽金当权，非丁火洪炉不能成剑戟利器，甲木劈薪引丁。"},"庚酉":{"season":"仲秋羊刃","gods":["丁","甲","丙"],"excerpt":"八月庚金，羊刃刚锐未退，用丁火煅金，甲木引丁，支见丙火调候除秋寒更妙。","summary":"酉月金气极刚，专用丁火锻炼、甲木助燃，配丙暖秋凉。"},"庚戌":{"season":"季秋燥埋","gods":["甲","壬"],"excerpt":"九月庚金，戊土当权，最怕土厚埋金，先用甲木疏土，次用壬水淘洗，忌己土混壬。","summary":"戌月厚土脆埋顽金，先借甲木疏劈厚土，再用壬水洗显金光。"},"庚亥":{"season":"孟冬病地","gods":["丁","丙"],"excerpt":"十月庚金，水冷金寒，非丁莫造，非丙不暖；丁甲两透，支无水局，必主显达。","summary":"亥月食神泄气且水冷金寒，必赖丙丁火暖水炼金。"},"庚子":{"season":"仲冬死地","gods":["丁","甲","丙"],"excerpt":"十一月庚金，天气严寒，水冷金冰，仍取丁甲次取丙火照暖，丙丁齐见大吉。","summary":"子月伤官极寒，金水冰冷无生机，首重丙火解冻、丁甲炼器。"},"庚丑":{"season":"季冬寒墓","gods":["丙","丁","甲"],"excerpt":"十二月庚金，寒气太重，且多湿泥，愈寒愈冻，先取丙火解冻，次取丁甲炼金。","summary":"丑月冰泥埋金，先取丙火暖局化冻，再配丁甲锻炼疏土。"},"辛寅":{"season":"孟春财旺","gods":["己","壬","庚"],"excerpt":"正月辛金，阳气舒升，辛金失令，取己土生身为本，壬水淘洗为功，庚金助壬制甲。","summary":"寅月财多身柔，喜湿土贴身生扶、壬水淘洗清澈。"},"辛卯":{"season":"仲春绝地","gods":["壬","甲"],"excerpt":"二月辛金，阳和之际，壬水为尊，见戊己生辛反埋混壬，得甲破土全壬为妙。","summary":"卯月气暖，珠玉最乐壬水秀气流行，忌厚土浊水埋金。"},"辛辰":{"season":"季春湿印","gods":["壬","甲"],"excerpt":"三月辛金，母旺子相，戊土司令恐埋金，先壬淘洗，次甲疏土，壬甲两透必贵。","summary":"辰月土盛生金太过反掩光泽，急用壬水冲洗、甲木疏土。"},"辛巳":{"season":"孟夏死地","gods":["壬","甲","癸"],"excerpt":"四月辛金，火旺熔金，专取壬水洗淘解炎，癸水次之，若戊透制水则赖甲破戊。","summary":"巳月官星燥烈，珠玉畏熔，必以壬癸水调候护辛。"},"辛午":{"season":"仲夏火熔","gods":["壬","己","癸"],"excerpt":"五月辛金，丁火司权，辛金柔弱极矣，专用壬水兼取癸己，润土生金以制烈火。","summary":"午月七杀烈焰炙金，全赖壬癸水合己湿泥护佑辛金。"},"辛未":{"season":"季夏燥脆","gods":["壬","庚","甲"],"excerpt":"六月辛金，己土当权，燥土不生金反脆埋，先用壬水润局，庚金发水源，甲疏厚土。","summary":"未月干土脆金，首取壬水润土洗金、庚金助源，忌戊己再叠。"},"辛申":{"season":"孟秋帝旺","gods":["壬","甲","戊"],"excerpt":"七月辛金，值庚金司令，旺通根源，不劳印生，专用壬水淘洗泄秀，水泛方用戊。","summary":"申月金气充沛，专取壬水伤官吐秀，成金白水清之象。"},"辛酉":{"season":"仲秋建禄","gods":["壬","甲"],"excerpt":"八月辛金，当权得令，旺极宜泄，专用壬水淘洗，光芒立见，忌戊己埋金止水。","summary":"酉月禄旺清纯，最喜壬水一透到底泄秀生辉，切忌土混。"},"辛戌":{"season":"季秋厚土","gods":["壬","甲"],"excerpt":"九月辛金，莫愁母旺，惟怕土厚埋金，火炎土燥，先用壬水洗淘，次取甲木制戊。","summary":"戌月燥土重重埋没珠玉，必先壬水润洗、甲木破戌。"},"辛亥":{"season":"孟冬沐浴","gods":["壬","丙"],"excerpt":"十月辛金，水旺金寒，先取壬水伤官秀气，次必用丙火暖局温金，名金白水清而温。","summary":"亥月伤官当令而水冷，得丙火遥照暖水而不合辛最为清贵。"},"辛子":{"season":"仲冬长生","gods":["丙","戊","壬","申"],"excerpt":"十一月辛金，冬月严寒，金水冰冷，不能缺丙火温暖，余皆酌用壬戊辅佐。","summary":"子月严冬金寒水冻，专赖丙火调候解冻，温暖金水。"},"辛丑":{"season":"季冬冻库","gods":["丙","壬","戊","己"],"excerpt":"十二月辛金，寒冻之极，先丙解冻，次壬洗淘；丙壬两透，金温水暖，名利双收。","summary":"丑月寒泥裹金，必先丙火化冻，再配壬水淘洗呈光。"},"壬寅":{"season":"孟春病地","gods":["庚","丙","戊"],"excerpt":"正月壬水，汪洋之象，食神旺地泄气，先用庚金发水源，次取丙火暖局，水多用戊。","summary":"寅月甲木泄水而余寒犹存，水弱喜庚金发源、丙火照暖。"},"壬卯":{"season":"仲春死地","gods":["戊","辛","庚"],"excerpt":"二月壬水，寒气初除，水势泄弱，不用丙暖，专取辛庚发水源，水盛泛木则取戊止流。","summary":"卯月伤官盗泄水气，宜庚辛金生扶源头；水旺成局方用戊制。"},"壬辰":{"season":"季春墓库","gods":["甲","庚"],"excerpt":"三月壬水，戊土司权，恐有推山塞海之患，先用甲木疏季土，次取庚金发源。","summary":"辰月七杀厚土壅塞江河，首取甲木食神制杀疏通水道。"},"壬巳":{"season":"孟夏绝地","gods":["壬","辛","庚","癸"],"excerpt":"四月壬水，丙火司权，水弱极矣，专取壬癸比劫帮身，辛金发源不合丙火尤妙。","summary":"巳月财星炎旺耗干水气，急需庚辛印绶与壬癸比劫通根互助。"},"壬午":{"season":"仲夏胎地","gods":["癸","庚","辛"],"excerpt":"五月壬水，丁旺壬弱，取癸为佐、庚辛发源；庚癸两透，金水相涵，科甲自然。","summary":"午月财多身绝，全赖庚辛金发水源、癸水劫财帮身敌炎。"},"壬未":{"season":"季夏养地","gods":["辛","甲"],"excerpt":"六月壬水，己土当权，丁火退气，先取辛金发水源，次用甲木辟土止塞。","summary":"未月燥土正官克混壬水，取辛金生水、甲木制土护流。"},"壬申":{"season":"孟秋长生","gods":["戊","丁"],"excerpt":"七月壬水，庚金司令，壬得申之长生，源流自远，转弱为强，专用戊土堤防，丁火制庚。","summary":"申月源头滚滚水势奔腾，宜戊土七杀筑堤束水，丁火佐制顽金。"},"壬酉":{"season":"仲秋沐浴","gods":["甲","庚"],"excerpt":"八月壬水，辛金司权，金白水清，忌戊土污浊，取甲木退土澄水，水浅则佐庚。","summary":"酉月正印清纯，喜甲木食神吐秀澄澈，忌浊土混水。"},"壬戌":{"season":"季秋冠带","gods":["甲","丙"],"excerpt":"九月壬水，进气汪洋，若一派壬水见甲制戌中戊土，水泛宜戊，土厚则用甲丙。","summary":"戌月戊土当令，土重克水用甲疏，水旺冲奔则用戊止、丙暖。"},"壬亥":{"season":"孟冬建禄","gods":["戊","丙","庚"],"excerpt":"十月壬水，司权建禄，水势冲奔，专用戊土止水作堤，佐以丙火解寒温土。","summary":"亥月禄旺浩荡且寒，必得戊土高堤防泛、丙火阳光解冻。"},"壬子":{"season":"仲冬羊刃","gods":["戊","丙"],"excerpt":"十一月壬水，阳刃帮身，寒水旺极，先取戊土筑堤，次用丙火解冻，丙戊两透大贵。","summary":"子月水势滔天冰寒，唯戊土通根制刃、丙火照暖方成大器。"},"壬丑":{"season":"季冬衰寒","gods":["丙","丁","甲"],"excerpt":"十二月壬水，冰河封冻，上半月专用丙火融冰，下半月己土渐旺，亦用丙火解冻、甲木佐之。","summary":"丑月严寒冰结，首取丙火太阳暖水化冰，甲木疏丑生丙。"},"癸寅":{"season":"孟春沐浴","gods":["辛","丙"],"excerpt":"正月癸水，值三阳之后，雨露之精，性至柔弱，先用辛金发源，次用丙火照暖，名阴阳和合。","summary":"寅月伤官泄弱雨露，赖辛金发源生扶、丙火化寒生暖。"},"癸卯":{"season":"仲春长生","gods":["庚","辛"],"excerpt":"二月癸水，不寒不热，乙木司令泄弱元神，专用庚金为君、辛金为佐，发水源以扶弱水。","summary":"卯月食神盛旺盗水，气候温和不急用火，专取庚辛生扶。"},"癸辰":{"season":"季春养库","gods":["丙","辛","甲"],"excerpt":"三月癸水，要分清明谷雨：清明后火气未炽宜丙暖，谷雨后土旺塞水宜辛发源、甲疏土。","summary":"辰月湿土墓库蓄水亦塞水，视土气厚薄配辛发源、甲疏土、丙暄暖。"},"癸巳":{"season":"孟夏胎地","gods":["辛"],"excerpt":"四月癸水，喜辛金为用，无辛次取庚金；忌丁火破格，得壬透制丙护辛方妙。","summary":"巳月财官炎燥熬干雨露，专赖辛金偏印贴身发源生水。"},"癸午":{"season":"仲夏绝地","gods":["庚","辛","壬","癸"],"excerpt":"五月癸水，至弱无根，火炎土燥，必以庚辛为生身之本，兼赖壬癸比劫助润方济。","summary":"午月酷暑蒸发，癸水无根易涸，必得庚辛通根配壬癸互助。"},"癸未":{"season":"季夏墓旱","gods":["庚","辛","壬","癸"],"excerpt":"六月癸水，上半月大暑火灼，宜比劫壬癸助金生水；下半月金进气，直用庚辛发源。","summary":"未月燥土克涸弱水，首重庚辛生源与壬癸比劫润助。"},"癸申":{"season":"孟秋死地","gods":["丁"],"excerpt":"七月癸水，正母旺子相之时，庚金司令刚顽，刚金生水太盛，必取丁火制金为用。","summary":"申月庚金正印刚旺，金多水浊反喜丁火财星制庚暖局。"},"癸酉":{"season":"仲秋病地","gods":["辛","丙"],"excerpt":"八月癸水，辛金虚灵温和，金白水清，取辛金发源、丙火暖局，丙辛隔位两透大佳。","summary":"酉月偏印清润，得丙火隔位调暖秋凉而不合化，清雅通透。"},"癸戌":{"season":"季秋官旺","gods":["辛","甲","壬","癸"],"excerpt":"九月癸水，戊土司权克制太过，专用辛金发水之源，次用甲木疏戌土，癸壬助润。","summary":"戌月燥土正官重克，急需辛金化土生水、甲木伤官制戊护水。"},"癸亥":{"season":"孟冬帝旺","gods":["庚","辛","戊","丁"],"excerpt":"十月癸水，亥中甲木长生泄散元神，宜庚辛得地生扶，水太盛成局则转取戊丁暖止。","summary":"亥月虽旺而暗藏甲木泄气且水寒，视水木轻重分取庚辛或丙丁戊。"},"癸子":{"season":"仲冬建禄","gods":["丙","辛"],"excerpt":"十一月癸水，值冰冻严寒之时，金水无交欢之象，专用丙火解冻，辛金滋扶。","summary":"子月雨露凝结成雪冰，非丙火阳光普照不能解冻化霖。"},"癸丑":{"season":"季冬冰结","gods":["丙","丁"],"excerpt":"十二月癸水，寒极成冰，万物休囚，专以丙火解冻为第一要义，丁火次之。","summary":"丑月天寒地冻水凝冰封，唯丙丁火通根解冻方显生机。"}},"zhouyi":{"乾_乾":{"no":1,"short":"乾","full":"乾为天","judgment":"乾：元，亨，利，贞。","image":"天行健，君子以自强不息。"},"坤_坤":{"no":2,"short":"坤","full":"坤为地","judgment":"坤：元，亨，利牝马之贞。君子有攸往，先迷后得主，利。","image":"地势坤，君子以厚德载物。"},"坎_震":{"no":3,"short":"屯","full":"水雷屯","judgment":"屯：元，亨，利，贞。勿用有攸往，利建侯。","image":"云雷，屯；君子以经纶。"},"艮_坎":{"no":4,"short":"蒙","full":"山水蒙","judgment":"蒙：亨。匪我求童蒙，童蒙求我。初筮告，再三渎，渎则不告。利贞。","image":"山下出泉，蒙；君子以果行育德。"},"坎_乾":{"no":5,"short":"需","full":"水天需","judgment":"需：有孚，光亨，贞吉。利涉大川。","image":"云上于天，需；君子以饮食宴乐。"},"乾_坎":{"no":6,"short":"讼","full":"天水讼","judgment":"讼：有孚，窒惕，中吉，终凶。利见大人，不利涉大川。","image":"天与水违行，讼；君子以作事谋始。"},"坤_坎":{"no":7,"short":"师","full":"地水师","judgment":"师：贞，丈人吉，无咎。","image":"地中有水，师；君子以容民畜众。"},"坎_坤":{"no":8,"short":"比","full":"水地比","judgment":"比：吉。原筮元永贞，无咎。不宁方来，后夫凶。","image":"地上有水，比；先王以建万国，亲诸侯。"},"巽_乾":{"no":9,"short":"小畜","full":"风天小畜","judgment":"小畜：亨。密云不雨，自我西郊。","image":"风行天上，小畜；君子以懿文德。"},"乾_兑":{"no":10,"short":"履","full":"天泽履","judgment":"履：履虎尾，不咥人，亨。","image":"上天下泽，履；君子以辩上下，定民志。"},"坤_乾":{"no":11,"short":"泰","full":"地天泰","judgment":"泰：小往大来，吉亨。","image":"天地交，泰；后以财成天地之道，辅相天地之宜。"},"乾_坤":{"no":12,"short":"否","full":"天地否","judgment":"否：否之匪人，不利君子贞，大往小来。","image":"天地不交，否；君子以俭德辟难，不可荣以禄。"},"乾_离":{"no":13,"short":"同人","full":"天火同人","judgment":"同人：同人于野，亨。利涉大川，利君子贞。","image":"天与火，同人；君子以类族辨物。"},"离_乾":{"no":14,"short":"大有","full":"火天大有","judgment":"大有：元亨。","image":"火在天上，大有；君子以遏恶扬善，顺天休命。"},"坤_艮":{"no":15,"short":"谦","full":"地山谦","judgment":"谦：亨，君子有终。","image":"地中有山，谦；君子以裒多益寡，称物平施。"},"震_坤":{"no":16,"short":"豫","full":"雷地豫","judgment":"豫：利建侯行师。","image":"雷出地奋，豫；先王以作乐崇德。"},"兑_震":{"no":17,"short":"随","full":"泽雷随","judgment":"随：元亨利贞，无咎。","image":"泽中有雷，随；君子以向晦入宴息。"},"艮_巽":{"no":18,"short":"蛊","full":"山风蛊","judgment":"蛊：元亨，利涉大川。先甲三日，后甲三日。","image":"山下有风，蛊；君子以振民育德。"},"坤_兑":{"no":19,"short":"临","full":"地泽临","judgment":"临：元，亨，利，贞。至于八月有凶。","image":"泽上有地，临；君子以教思无穷，容保民无疆。"},"巽_坤":{"no":20,"short":"观","full":"风地观","judgment":"观：盥而不荐，有孚颙若。","image":"风行地上，观；先王以省方观民设教。"},"离_震":{"no":21,"short":"噬嗑","full":"火雷噬嗑","judgment":"噬嗑：亨。利用狱。","image":"雷电噬嗑；先王以明罚敕法。"},"艮_离":{"no":22,"short":"贲","full":"山火贲","judgment":"贲：亨。小利有攸往。","image":"山下有火，贲；君子以明庶政，无敢折狱。"},"艮_坤":{"no":23,"short":"剥","full":"山地剥","judgment":"剥：不利有攸往。","image":"山附于地，剥；上以厚下安宅。"},"坤_震":{"no":24,"short":"复","full":"地雷复","judgment":"复：亨。出入无疾，朋来无咎。反复其道，七日来复，利有攸往。","image":"雷在地中，复；先王以至日闭关。"},"乾_震":{"no":25,"short":"无妄","full":"天雷无妄","judgment":"无妄：元，亨，利，贞。其匪正有眚，不利有攸往。","image":"天下雷行，物与无妄；先王以茂对时育万物。"},"艮_乾":{"no":26,"short":"大畜","full":"山天大畜","judgment":"大畜：利贞，不家食吉，利涉大川。","image":"天在山中，大畜；君子以多识前言往行，以畜其德。"},"艮_震":{"no":27,"short":"颐","full":"山雷颐","judgment":"颐：贞吉。观颐，自求口实。","image":"山下有雷，颐；君子以慎言语，节饮食。"},"兑_巽":{"no":28,"short":"大过","full":"泽风大过","judgment":"大过：栋桡，利有攸往，亨。","image":"泽灭木，大过；君子以独立不惧，遁世无闷。"},"坎_坎":{"no":29,"short":"坎","full":"坎为水","judgment":"习坎：有孚，维心亨，行有尚。","image":"水洊至，习坎；君子以常德行，习教事。"},"离_离":{"no":30,"short":"离","full":"离为火","judgment":"离：利贞，亨。畜牝牛，吉。","image":"明两作，离；大人以继明照于四方。"},"兑_艮":{"no":31,"short":"咸","full":"泽山咸","judgment":"咸：亨，利贞，取女吉。","image":"山上有泽，咸；君子以虚受人。"},"震_巽":{"no":32,"short":"恒","full":"雷风恒","judgment":"恒：亨，无咎，利贞，利有攸往。","image":"雷风，恒；君子以立不易方。"},"乾_艮":{"no":33,"short":"遁","full":"天山遁","judgment":"遁：亨，小利贞。","image":"天下有山，遁；君子以远小人，不恶而严。"},"震_乾":{"no":34,"short":"大壮","full":"雷天大壮","judgment":"大壮：利贞。","image":"雷在天上，大壮；君子以非礼弗履。"},"离_坤":{"no":35,"short":"晋","full":"火地晋","judgment":"晋：康侯用锡马蕃庶，昼日三接。","image":"明出地上，晋；君子以自昭明德。"},"坤_离":{"no":36,"short":"明夷","full":"地火明夷","judgment":"明夷：利艰贞。","image":"明入地中，明夷；君子以莅众，用晦而明。"},"巽_离":{"no":37,"short":"家人","full":"风火家人","judgment":"家人：利女贞。","image":"风自火出，家人；君子以言有物，而行有恒。"},"离_兑":{"no":38,"short":"睽","full":"火泽睽","judgment":"睽：小事吉。","image":"上火下泽，睽；君子以同而异。"},"坎_艮":{"no":39,"short":"蹇","full":"水山蹇","judgment":"蹇：利西南，不利东北；利见大人，贞吉。","image":"山上有水，蹇；君子以反身修德。"},"震_坎":{"no":40,"short":"解","full":"雷水解","judgment":"解：利西南，无所往，其来复吉。有攸往，夙吉。","image":"雷雨作，解；君子以赦过宥罪。"},"艮_兑":{"no":41,"short":"损","full":"山泽损","judgment":"损：有孚，元吉，无咎，可贞，利有攸往。","image":"山下有泽，损；君子以惩忿窒欲。"},"巽_震":{"no":42,"short":"益","full":"风雷益","judgment":"益：利有攸往，利涉大川。","image":"风雷，益；君子以见善则迁，有过则改。"},"兑_乾":{"no":43,"short":"夬","full":"泽天夬","judgment":"夬：扬于王庭，孚号，有厉，告自邑，不利即戎，利有攸往。","image":"泽上于天，夬；君子以施禄及下，居德则忌。"},"乾_巽":{"no":44,"short":"姤","full":"天风姤","judgment":"姤：女壮，勿用取女。","image":"天下有风，姤；后以施命诰四方。"},"兑_坤":{"no":45,"short":"萃","full":"泽地萃","judgment":"萃：亨。王假有庙，利见大人，亨，利贞。用大牲吉，利有攸往。","image":"泽上于地，萃；君子以除戎器，戒不虞。"},"坤_巽":{"no":46,"short":"升","full":"地风升","judgment":"升：元亨，用见大人，勿恤，南征吉。","image":"地中生木，升；君子以顺德，积小以高大。"},"兑_坎":{"no":47,"short":"困","full":"泽水困","judgment":"困：亨，贞，大人吉，无咎，有言不信。","image":"泽无水，困；君子以致命遂志。"},"坎_巽":{"no":48,"short":"井","full":"水风井","judgment":"井：改邑不改井，无丧无得，往来井井。","image":"木上有水，井；君子以劳民劝相。"},"兑_离":{"no":49,"short":"革","full":"泽火革","judgment":"革：己日乃孚，元亨利贞，悔亡。","image":"泽中有火，革；君子以治历明时。"},"离_巽":{"no":50,"short":"鼎","full":"火风鼎","judgment":"鼎：元吉，亨。","image":"木上有火，鼎；君子以正位凝命。"},"震_震":{"no":51,"short":"震","full":"震为雷","judgment":"震：亨。震来虩虩，笑言哑哑。震惊百里，不丧匕鬯。","image":"洊雷，震；君子以恐惧修省。"},"艮_艮":{"no":52,"short":"艮","full":"艮为山","judgment":"艮：艮其背，不获其身，行其庭，不见其人，无咎。","image":"兼山，艮；君子以思不出其位。"},"巽_艮":{"no":53,"short":"渐","full":"风山渐","judgment":"渐：女归吉，利贞。","image":"山上有木，渐；君子以居贤德善俗。"},"震_兑":{"no":54,"short":"归妹","full":"雷泽归妹","judgment":"归妹：征凶，无攸利。","image":"泽上有雷，归妹；君子以永终知敝。"},"震_离":{"no":55,"short":"丰","full":"雷火丰","judgment":"丰：亨，王假之，勿忧，宜日中。","image":"雷电皆至，丰；君子以折狱致刑。"},"离_艮":{"no":56,"short":"旅","full":"火山旅","judgment":"旅：小亨，旅贞吉。","image":"山上有火，旅；君子以明慎用刑，而不留狱。"},"巽_巽":{"no":57,"short":"巽","full":"巽为风","judgment":"巽：小亨，利有攸往，利见大人。","image":"随风，巽；君子以申命行事。"},"兑_兑":{"no":58,"short":"兑","full":"兑为泽","judgment":"兑：亨，利贞。","image":"丽泽，兑；君子以朋友讲习。"},"巽_坎":{"no":59,"short":"涣","full":"风水涣","judgment":"涣：亨。王假有庙，利涉大川，利贞。","image":"风行水上，涣；先王以享于帝立庙。"},"坎_兑":{"no":60,"short":"节","full":"水泽节","judgment":"节：亨。苦节不可贞。","image":"泽上有水，节；君子以制数度，议德行。"},"巽_兑":{"no":61,"short":"中孚","full":"风泽中孚","judgment":"中孚：豚鱼吉，利涉大川，利贞。","image":"泽上有风，中孚；君子以议狱缓死。"},"震_艮":{"no":62,"short":"小过","full":"雷山小过","judgment":"小过：亨，利贞，可小事，不可大事。","image":"山上有雷，小过；君子以行过乎恭，丧过乎哀，用过乎俭。"},"坎_离":{"no":63,"short":"既济","full":"水火既济","judgment":"既济：亨，小利贞，初吉终乱。","image":"水在火上，既济；君子以思患而豫防之。"},"离_坎":{"no":64,"short":"未济","full":"火水未济","judgment":"未济：亨，小狐汔济，濡其尾，无攸利。","image":"火在水上，未济；君子以慎辨物居方。"}},"solarDefs":[{"name":"小寒","lon":285.0,"m":1,"d":6,"jie":1,"off":11},{"name":"大寒","lon":300.0,"m":1,"d":20,"jie":0,"off":11},{"name":"立春","lon":315.0,"m":2,"d":4,"jie":1,"off":0},{"name":"雨水","lon":330.0,"m":2,"d":19,"jie":0,"off":0},{"name":"惊蛰","lon":345.0,"m":3,"d":6,"jie":1,"off":1},{"name":"春分","lon":0.0,"m":3,"d":21,"jie":0,"off":1},{"name":"清明","lon":15.0,"m":4,"d":5,"jie":1,"off":2},{"name":"谷雨","lon":30.0,"m":4,"d":20,"jie":0,"off":2},{"name":"立夏","lon":45.0,"m":5,"d":6,"jie":1,"off":3},{"name":"小满","lon":60.0,"m":5,"d":21,"jie":0,"off":3},{"name":"芒种","lon":75.0,"m":6,"d":6,"jie":1,"off":4},{"name":"夏至","lon":90.0,"m":6,"d":21,"jie":0,"off":4},{"name":"小暑","lon":105.0,"m":7,"d":7,"jie":1,"off":5},{"name":"大暑","lon":120.0,"m":7,"d":23,"jie":0,"off":5},{"name":"立秋","lon":135.0,"m":8,"d":8,"jie":1,"off":6},{"name":"处暑","lon":150.0,"m":8,"d":23,"jie":0,"off":6},{"name":"白露","lon":165.0,"m":9,"d":8,"jie":1,"off":7},{"name":"秋分","lon":180.0,"m":9,"d":23,"jie":0,"off":7},{"name":"寒露","lon":195.0,"m":10,"d":8,"jie":1,"off":8},{"name":"霜降","lon":210.0,"m":10,"d":23,"jie":0,"off":8},{"name":"立冬","lon":225.0,"m":11,"d":7,"jie":1,"off":9},{"name":"小雪","lon":240.0,"m":11,"d":22,"jie":0,"off":9},{"name":"大雪","lon":255.0,"m":12,"d":7,"jie":1,"off":10},{"name":"冬至","lon":270.0,"m":12,"d":22,"jie":0,"off":10}],"vsop":{"L0":[[175347046,0.0,0.0],[3341656,4.6692568,6283.07585],[34894,4.6261,12566.1517],[3497,2.7441,5753.3849],[3418,2.8289,3.5231],[3136,3.6277,77713.7715],[2676,4.4181,7860.4194],[2343,6.1352,3930.2097],[1324,0.7425,11506.7698],[1273,2.0371,529.691],[1199,1.1096,1577.3435],[990,5.233,5884.927],[902,2.045,26.298],[857,3.508,398.149],[780,1.179,5223.694],[753,2.533,5507.553],[505,4.583,18849.228],[492,4.205,775.523],[357,2.92,0.067],[317,5.849,11790.629],[284,1.899,796.298],[271,0.315,10977.079],[243,0.345,5486.778],[206,4.806,2544.314],[205,1.869,5573.143],[202,2.458,6069.777],[156,0.833,213.299],[132,3.411,2942.463],[126,1.083,20.775],[115,0.645,0.98],[103,0.636,4694.003],[102,0.976,15720.839],[102,4.267,7.114],[99,6.21,2146.17],[98,0.68,155.42],[86,5.98,161000.69],[85,1.3,6275.96],[85,3.67,71430.7],[80,1.81,17260.15],[79,3.04,12036.46],[75,1.76,5088.63],[74,3.5,3154.69],[74,4.68,801.82],[70,0.83,9437.76],[62,3.98,8827.39],[61,1.82,7084.9],[57,2.78,6286.6],[56,4.39,14143.5],[56,3.47,6279.55],[52,0.19,12139.55],[52,1.33,1748.02],[51,0.28,5856.48],[49,0.49,1194.45],[41,5.37,8429.24],[41,2.4,19651.05],[39,6.17,10447.39],[37,6.04,10213.29],[37,2.57,1059.38],[36,1.71,2352.87],[36,1.78,6812.77],[33,0.59,17789.85],[30,0.44,83996.85],[30,2.74,1349.87],[25,3.16,4690.48]],"L1":[[628331966747,0.0,0.0],[206059,2.678235,6283.07585],[4303,2.6351,12566.1517],[425,1.59,3.523],[119,5.796,26.298],[109,2.966,1577.344],[93,2.59,18849.23],[72,1.14,529.69],[68,1.87,398.15],[67,4.41,5507.55],[59,2.89,5223.69],[56,2.17,155.42],[45,0.4,796.3],[36,0.47,775.52],[29,2.65,7.11],[21,5.34,0.98],[19,1.85,5486.78],[19,4.97,213.3],[17,2.99,6275.96],[16,0.03,2544.31],[16,1.43,2146.17],[15,1.21,10977.08],[12,2.83,1748.02],[12,3.26,5088.63],[12,5.27,1194.45],[12,2.08,4694.0],[11,0.77,553.57],[10,1.3,6286.6],[10,4.24,1349.87],[9,2.7,242.73],[9,5.64,951.72],[8,5.3,2352.87],[6,2.65,9437.76],[6,4.67,4690.48]],"L2":[[52919,0.0,0.0],[8720,1.0721,6283.0758],[309,0.867,12566.152],[27,0.05,3.52],[16,5.19,26.3],[16,3.68,155.42],[10,0.76,18849.23],[9,2.06,77713.77],[7,0.83,775.52],[5,4.66,1577.34],[4,1.03,7.11],[4,3.44,5573.14],[3,5.14,796.3],[3,6.05,5507.55],[3,1.19,242.73],[3,6.12,529.69],[3,0.31,398.15],[3,2.28,553.57],[2,4.38,5223.69],[2,3.75,0.98]],"L3":[[289,5.844,6283.076],[35,0.0,0.0],[17,5.49,12566.15],[3,5.2,155.42],[1,4.72,3.52],[1,5.3,18849.23],[1,5.97,242.73]],"L4":[[114,3.142,0.0],[8,4.13,6283.08],[1,3.84,12566.15]],"L5":[[1,3.14,0.0]]},"tenGods":{"比肩":{"category":"同我·同性","core_drive":"独立自主、对等契约、亲力亲为","modern_roles":["独立开发者","专项技术负责人","合伙制专业顾问","重执行业务骨干"],"strength":"抗压自驱，边界清晰，不依赖他人喂资源，认准目标能死磕到底。","blind_spot":"不擅长向上管理或曲意逢迎，分账规则没谈拢前容易与平级产生暗劲摩擦。"},"劫财":{"category":"同我·异性","core_drive":"横向整合、场面调动、快速破冰","modern_roles":["商务拓展(BD)","社群与渠道操盘手","危机公关","前线拓荒队长"],"strength":"人脉破冰极快，敢在关键局面上押注抢机会，带团队有江湖号召力。","blind_spot":"现金流容易财来财去，熟人借贷或口头合伙极易吃暗亏。"},"食神":{"category":"我生·同性","core_drive":"深度审美、专业手艺、长线口碑","modern_roles":["产品架构师","研发专家","内容创作者","医疗/法律/工程资深顾问"],"strength":"靠硬核手艺与稳定交付吃饭，节奏从容，重视用户体验与长期复利。","blind_spot":"反感高频高压内卷与强狼性逼单，顺境时容易慢半拍错失激进扩张窗口。"},"伤官":{"category":"我生·异性","core_drive":"锋芒破局、重构规则、极致表达","modern_roles":["0到1创新业务主理人","技术攻坚极客","主讲/导演/设计师","增长黑客"],"strength":"一眼看穿旧流程漏洞，点子密集，表达极具穿透力，擅长单点打穿。","blind_spot":"心直口快不留情面，在层级森严的科僚体系里容易顶撞上级惹口舌。"},"偏财":{"category":"我克·同性","core_drive":"资源套利、弹性配置、商业嗅觉","modern_roles":["投融资交易员","跨境贸易/供应链整合","多项目商业操盘手","连续创业者"],"strength":"对风口赔率极其敏感，擅长撬动外部杠杆而不是只靠死工时换钱。","blind_spot":"战线铺太宽时容易失焦，顺风局需强制锁住底仓现金流。"},"正财":{"category":"我克·异性","core_drive":"精算稳健、确定性现金流、履约积累","modern_roles":["财务风控与审计","供应链运营","商业化PM","稳健型实业经营"],"strength":"账目清楚，重契约讲回报率，一步一个脚印把资产底盘垒实。","blind_spot":"对高不确定性赛道的容错率偏低，有时因过度算细账错过非线性红利。"},"七杀":{"category":"克我·同性","core_drive":"高压决断、危机扛鼎、铁腕执行","modern_roles":["救火型高管","风控安全负责人","外科/急救/硬仗工程总指挥","竞争红海操盘手"],"strength":"越到绝境越冷静，执行力极狠，能在混乱局面里迅速立规矩拿结果。","blind_spot":"长期紧绷内耗大，若缺乏食伤制化或印星缓冲，容易把身体或团队弦绷断。"},"正官":{"category":"克我·异性","core_drive":"秩序治理、声誉信用、体面合规","modern_roles":["大型组织管理层","公职与法务合规","质量体系负责人","品牌信誉守门人"],"strength":"大局观稳，守规矩重长期声誉，擅长在成熟制度与大平台内稳步晋升。","blind_spot":"偶包偏重怕出错，面对野蛮生长的草莽混战容易束手束脚。"},"偏印":{"category":"生我·同性","core_drive":"冷门洞察、底层解构、非共识思考","modern_roles":["算法策略研究员","安全逆向工程","独立分析师","垂直小众知识专家"],"strength":"直觉毒辣，能钻进别人啃不动的冷门深水区建立独特认知壁垒。","blind_spot":"思虑过重易陷入精神反刍，想法太多而落地变现临门一脚偏慢。"},"正印":{"category":"生我·异性","core_drive":"体系沉淀、资质背书、长线庇护","modern_roles":["教研与学术研发","知识库与中台建设","大型国央企/研究院骨干","战略幕僚"],"strength":"学习吸收与体系化总结能力强，贵人长辈缘厚，抗风险容错垫高。","blind_spot":"舒适区待久了容易缺乏危机狼性，需防依赖平台背书而弱化独立变现力。"}}};
+
+    const STEMS = ["甲", "乙", "丙", "丁", "戊", "己", "庚", "辛", "壬", "癸"];
+    const BRANCHES = ["子", "丑", "寅", "卯", "辰", "巳", "午", "未", "申", "酉", "戌", "亥"];
+    const STEM_ELEMENTS = ["木", "木", "火", "火", "土", "土", "金", "金", "水", "水"];
+    const BRANCH_ELEMENTS = ["水", "土", "木", "木", "土", "火", "火", "土", "金", "金", "土", "水"];
+    const ELEMENTS_ORDER = ["木", "火", "土", "金", "水"];
+    const EL_CLASS = { "木": "el-wood", "火": "el-fire", "土": "el-earth", "金": "el-metal", "水": "el-water" };
+    const FILL_CLASS = { "木": "fill-wood", "火": "fill-fire", "土": "fill-earth", "金": "fill-metal", "水": "fill-water" };
+
+    const HIDDEN_STEMS = {
+      "子": [["癸", 1.0]],
+      "丑": [["己", 0.6], ["癸", 0.25], ["辛", 0.15]],
+      "寅": [["甲", 0.6], ["丙", 0.25], ["戊", 0.15]],
+      "卯": [["乙", 1.0]],
+      "辰": [["戊", 0.6], ["乙", 0.25], ["癸", 0.15]],
+      "巳": [["丙", 0.6], ["庚", 0.25], ["戊", 0.15]],
+      "午": [["丁", 0.7], ["己", 0.3]],
+      "未": [["己", 0.6], ["丁", 0.25], ["乙", 0.15]],
+      "申": [["庚", 0.6], ["壬", 0.25], ["戊", 0.15]],
+      "酉": [["辛", 1.0]],
+      "戌": [["戊", 0.6], ["辛", 0.25], ["丁", 0.15]],
+      "亥": [["壬", 0.7], ["甲", 0.3]]
+    };
+
+    const NAYIN_PAIRS = [
+      "海中金","炉中火","大林木","路旁土","剑锋金","山头火","涧下水","城头土","白蜡金","杨柳木",
+      "泉中水","屋上土","霹雳火","松柏木","长流水","沙中金","山下火","平地木","壁上土","金箔金",
+      "覆灯火","天河水","大驿土","钗钏金","桑柘木","大溪水","沙中土","天上火","石榴木","大海水"
+    ];
+
+    const TWELVE_STAGES = ["长生","沐浴","冠带","临官","帝旺","衰","病","死","墓","绝","胎","养"];
+    const CHANGSHENG_START = [11, 6, 2, 9, 2, 9, 5, 0, 8, 3];
+    const TIANYI_MAP = { 0:[1,7], 4:[1,7], 6:[1,7], 1:[0,8], 5:[0,8], 2:[11,9], 3:[11,9], 8:[3,5], 9:[3,5], 7:[6,2] };
+    const WENCHANG_MAP = [5, 6, 8, 9, 8, 9, 11, 0, 2, 3];
+    const LU_MAP = [2, 3, 5, 6, 5, 6, 8, 9, 11, 0];
+    const YANGREN_MAP = { 0:3, 2:6, 4:6, 6:9, 8:0 };
+    const SANHE_SHENSHA = {
+      8:[2,9,4], 0:[2,9,4], 4:[2,9,4],
+      2:[8,3,10], 6:[8,3,10], 10:[8,3,10],
+      5:[11,6,1], 9:[11,6,1], 1:[11,6,1],
+      11:[5,0,7], 3:[5,0,7], 7:[5,0,7]
+    };
+
+    const EL_GEN = { "木":"火", "火":"土", "土":"金", "金":"水", "水":"木" };
+    const EL_CTRL = { "木":"土", "土":"水", "水":"火", "火":"金", "金":"木" };
+
+    const PRC_DST_WINDOWS = {
+      1986: ["1986-05-04T02:00:00Z", "1986-09-14T02:00:00Z"],
+      1987: ["1987-04-12T02:00:00Z", "1987-09-13T02:00:00Z"],
+      1988: ["1988-04-17T02:00:00Z", "1988-09-11T02:00:00Z"],
+      1989: ["1989-04-16T02:00:00Z", "1989-09-17T02:00:00Z"],
+      1990: ["1990-04-15T02:00:00Z", "1990-09-16T02:00:00Z"],
+      1991: ["1991-04-14T02:00:00Z", "1991-09-15T02:00:00Z"]
+    };
+
+    function mod(n, m) {
+      return ((n % m) + m) % m;
+    }
+
+    function pad2(n) {
+      return String(n).padStart(2, "0");
+    }
+
+    // Represent naive local datetime as UTC epoch milliseconds for exact timezone-free arithmetic
+    function parseNaiveMs(dateStr, timeStr) {
+      const [y, m, d] = dateStr.split("-").map(Number);
+      const tParts = timeStr.split(":").map(Number);
+      return Date.UTC(y, m - 1, d, tParts[0] || 0, tParts[1] || 0, tParts[2] || 0);
+    }
+
+    function formatNaiveMs(ms, withSec = true) {
+      const dt = new Date(ms);
+      const base = `${dt.getUTCFullYear()}-${pad2(dt.getUTCMonth() + 1)}-${pad2(dt.getUTCDate())} ${pad2(dt.getUTCHours())}:${pad2(dt.getUTCMinutes())}`;
+      return withSec ? `${base}:${pad2(dt.getUTCSeconds())}` : base;
+    }
+
+    function formatSignedSec(sec) {
+      const r = Math.round(sec);
+      const sign = r >= 0 ? "+" : "-";
+      const a = Math.abs(r);
+      const h = Math.floor(a / 3600);
+      const m = Math.floor((a % 3600) / 60);
+      const s = a % 60;
+      return h > 0 ? `${sign}${pad2(h)}h ${pad2(m)}m ${pad2(s)}s` : `${sign}${pad2(m)}m ${pad2(s)}s`;
+    }
+
+    function isPrcDst(naiveMs) {
+      const dt = new Date(naiveMs);
+      const y = dt.getUTCFullYear();
+      const win = PRC_DST_WINDOWS[y];
+      if (!win) return false;
+      const s = Date.parse(win[0]);
+      const e = Date.parse(win[1]);
+      return naiveMs >= s && naiveMs < e;
+    }
+
+    function deltaTSeconds(year) {
+      if (year >= 1900 && year < 1920) {
+        const t = year - 1900;
+        return -2.79 + 1.494119*t - 0.0598939*t*t + 0.0061966*t*t*t - 0.000197*t*t*t*t;
+      }
+      if (year >= 1920 && year < 1941) {
+        const t = year - 1920;
+        return 21.20 + 0.84493*t - 0.076100*t*t + 0.0020936*t*t*t;
+      }
+      if (year >= 1941 && year < 1961) {
+        const t = year - 1950;
+        return 29.07 + 0.407*t - t*t/233.0 + t*t*t/2547.0;
+      }
+      if (year >= 1961 && year < 1986) {
+        const t = year - 1975;
+        return 45.45 + 1.067*t - t*t/260.0 - t*t*t/718.0;
+      }
+      if (year >= 1986 && year < 2005) {
+        const t = year - 2000;
+        return 63.86 + 0.3345*t - 0.060374*t*t + 0.0017275*t*t*t + 0.000651814*t*t*t*t + 0.00002373599*t*t*t*t*t;
+      }
+      if (year >= 2005 && year < 2050) {
+        const t = year - 2000;
+        return 62.92 + 0.32217*t + 0.005589*t*t;
+      }
+      const t = (year - 1820) / 100.0;
+      return -20 + 32 * t * t;
+    }
+
+    function sumVsop(terms, tau) {
+      let s = 0;
+      for (let i = 0; i < terms.length; i++) {
+        const [a, b, c] = terms[i];
+        s += a * Math.cos(b + c * tau);
+      }
+      return s;
+    }
+
+    function jdFromUtcMs(utcMs) {
+      return utcMs / 86400000.0 + 2440587.5;
+    }
+
+    function utcMsFromJd(jd) {
+      return (jd - 2440587.5) * 86400000.0;
+    }
+
+    function solarApparentLongitudeDeg(jdUt) {
+      const approxYear = 2000.0 + (jdUt - 2451545.0) / 365.2425;
+      const jdTt = jdUt + deltaTSeconds(approxYear) / 86400.0;
+      const tau = (jdTt - 2451545.0) / 365250.0;
+      const tCent = tau * 10.0;
+      const V = KERNEL_DATA.vsop;
+      const l0 = sumVsop(V.L0, tau);
+      const l1 = sumVsop(V.L1, tau);
+      const l2 = sumVsop(V.L2, tau);
+      const l3 = sumVsop(V.L3, tau);
+      const l4 = sumVsop(V.L4, tau);
+      const l5 = sumVsop(V.L5, tau);
+      const earthRad = (l0 + l1*tau + l2*tau*tau + l3*tau*tau*tau + l4*Math.pow(tau,4) + l5*Math.pow(tau,5)) / 1e8;
+      const sunTrueDeg = mod(earthRad * 180.0 / Math.PI + 180.0, 360.0);
+
+      const omega = (125.04452 - 1934.136261 * tCent) * Math.PI / 180.0;
+      const mSun = (280.4665 + 36000.7698 * tCent) * Math.PI / 180.0;
+      const mMoon = (218.3165 + 481267.8813 * tCent) * Math.PI / 180.0;
+      const nutArcsec = -17.20 * Math.sin(omega) - 1.32 * Math.sin(2*mSun) - 0.23 * Math.sin(2*mMoon) + 0.21 * Math.sin(2*omega);
+      return mod(sunTrueDeg + (nutArcsec - 20.4898 - 0.09033) / 3600.0, 360.0);
+    }
+
+    function equationOfTimeSec(utcMs) {
+      const jd = jdFromUtcMs(utcMs);
+      const T = (jd - 2451545.0) / 36525.0;
+      const eps0 = (23.43929111 - 0.013004167*T - 1.63889e-7*T*T + 5.03611e-7*T*T*T) * Math.PI / 180.0;
+      const y = Math.pow(Math.tan(eps0 / 2.0), 2);
+      const L0 = mod(280.4664567 + 36000.76982779*T + 0.0003032028*T*T, 360.0) * Math.PI / 180.0;
+      const e = 0.016708634 - 0.000042037*T - 0.0000001267*T*T;
+      const M = mod(357.5291092 + 35999.0502909*T - 0.0001536*T*T, 360.0) * Math.PI / 180.0;
+      const E = y*Math.sin(2*L0) - 2*e*Math.sin(M) + 4*e*y*Math.sin(M)*Math.cos(2*L0) - 0.5*y*y*Math.sin(4*L0) - 1.25*e*e*Math.sin(2*M);
+      return (E * 180.0 / Math.PI) * 240.0;
+    }
+
+    const YEAR_TERMS_CACHE = new Map();
+    function solarTermsForYear(year) {
+      if (YEAR_TERMS_CACHE.has(year)) return YEAR_TERMS_CACHE.get(year);
+      const list = KERNEL_DATA.solarDefs.map(td => {
+        let jd = jdFromUtcMs(Date.UTC(year, td.m - 1, td.d, 0, 0, 0));
+        for (let i = 0; i < 14; i++) {
+          const cur = solarApparentLongitudeDeg(jd);
+          const diff = mod(td.lon - cur + 180.0, 360.0) - 180.0;
+          if (Math.abs(diff) < 1e-8) break;
+          jd += diff / 0.98564736;
+        }
+        return { name: td.name, lon: td.lon, isJie: td.jie === 1, yinOff: td.off, utcMs: utcMsFromJd(jd) };
+      });
+      list.sort((a, b) => a.utcMs - b.utcMs);
+      YEAR_TERMS_CACHE.set(year, list);
+      return list;
+    }
+
+    function resolveTermContext(utcMs) {
+      const y = new Date(utcMs).getUTCFullYear();
+      const all = [...solarTermsForYear(y - 1), ...solarTermsForYear(y), ...solarTermsForYear(y + 1)];
+      all.sort((a, b) => a.utcMs - b.utcMs);
+      const lichun = solarTermsForYear(y).find(e => e.name === "立春");
+      const baziYear = utcMs >= lichun.utcMs ? y : y - 1;
+      const jies = all.filter(e => e.isJie);
+      let prevJie = jies[0], nextJie = jies[jies.length - 1];
+      for (let i = 0; i < jies.length - 1; i++) {
+        if (jies[i].utcMs <= utcMs && utcMs < jies[i + 1].utcMs) {
+          prevJie = jies[i];
+          nextJie = jies[i + 1];
+          break;
+        }
+      }
+      const sunLon = solarApparentLongitudeDeg(jdFromUtcMs(utcMs));
+      return { baziYear, yinOff: prevJie.yinOff, sunLon, prevJie, nextJie };
+    }
+
+    function tenGod(dmIdx, targetIdx) {
+      const dmEl = STEM_ELEMENTS[dmIdx];
+      const tgEl = STEM_ELEMENTS[targetIdx];
+      const same = (dmIdx % 2) === (targetIdx % 2);
+      if (dmEl === tgEl) return same ? "比肩" : "劫财";
+      if (EL_GEN[dmEl] === tgEl) return same ? "食神" : "伤官";
+      if (EL_CTRL[dmEl] === tgEl) return same ? "偏财" : "正财";
+      if (EL_CTRL[tgEl] === dmEl) return same ? "七杀" : "正官";
+      return same ? "偏印" : "正印";
+    }
+
+    function sexagenaryIdx(s, b) {
+      return mod(s * 6 - b * 5, 60);
+    }
+
+    function twelveStage(sIdx, bIdx) {
+      const st = CHANGSHENG_START[sIdx];
+      const off = (sIdx % 2 === 0) ? mod(bIdx - st, 12) : mod(st - bIdx, 12);
+      return TWELVE_STAGES[off];
+    }
+
+    function xunkong(sIdx, bIdx) {
+      const f = mod(bIdx - sIdx + 10, 12);
+      return BRANCHES[f] + BRANCHES[(f + 1) % 12];
+    }
+
+    function computeSolarTime(dateStr, timeStr, cityObj, customLon) {
+      const clockMs = parseNaiveMs(dateStr, timeStr);
+      const lon = (customLon !== null && !Number.isNaN(customLon)) ? customLon : cityObj.lon;
+      const lat = cityObj.lat;
+      const stdOffHours = (customLon !== null && !Number.isNaN(customLon) && (lon < 73 || lon > 135.5))
+        ? Math.round(lon / 15.0)
+        : cityObj.off;
+      const stdMeridian = stdOffHours * 15.0;
+
+      let dstSec = 0;
+      let dstNote = "无夏令时偏移";
+      const prcApplicable = (customLon === null || Number.isNaN(customLon)) ? (cityObj.dst === 1) : (lon >= 73 && lon <= 135.5);
+
+      if (prcApplicable && isPrcDst(clockMs)) {
+        dstSec = -3600;
+        dstNote = `${new Date(clockMs).getUTCFullYear()}年中国历史夏令时窗口，已自动回拨 1 小时`;
+      } else if (!prcApplicable && (cityObj.r === "台湾" || cityObj.r === "香港" || cityObj.r === "澳门")) {
+        const yr = new Date(clockMs).getUTCFullYear();
+        if (yr >= 1986 && yr <= 1991) {
+          dstNote = `${cityObj.n}在 ${yr} 年未实行大陆夏令时，保持东八区标准时`;
+        }
+      }
+
+      const standardMs = clockMs + dstSec * 1000;
+      const utcMs = standardMs - stdOffHours * 3600000;
+      const lonOffsetSec = (lon - stdMeridian) * 240.0;
+      const meanSolarMs = utcMs + lon * 240000.0;
+      const eotSec = equationOfTimeSec(utcMs);
+      const trueSolarMs = Math.round((meanSolarMs + eotSec * 1000.0) / 1000.0) * 1000;
+      const totalSec = (trueSolarMs - clockMs) / 1000.0;
+
+      return {
+        cityName: (customLon !== null && !Number.isNaN(customLon)) ? `${cityObj.n}(自定义经度)` : cityObj.n,
+        region: cityObj.r,
+        lon,
+        lat,
+        stdMeridian,
+        stdOffHours,
+        clockMs,
+        utcMs,
+        trueSolarMs,
+        dstSec,
+        dstNote,
+        lonOffsetSec,
+        eotSec,
+        totalSec
+      };
+    }
+
+    function computeBaziChart(dateStr, timeStr, cityObj, customLon, gender, ziMode, useTrueSolar) {
+      const st = computeSolarTime(dateStr, timeStr, cityObj, customLon);
+      const effLocalMs = useTrueSolar ? st.trueSolarMs : st.clockMs;
+      const effUtcMs = useTrueSolar ? st.utcMs : (st.clockMs - st.stdOffHours * 3600000);
+
+      const termCtx = resolveTermContext(effUtcMs);
+      const yearGzIdx = mod(termCtx.baziYear - 4, 60);
+      const yStem = yearGzIdx % 10;
+      const yBranch = yearGzIdx % 12;
+
+      const yinStem = mod((yStem % 5) * 2 + 2, 10);
+      const mStem = mod(yinStem + termCtx.yinOff, 10);
+      const mBranch = mod(2 + termCtx.yinOff, 12);
+
+      const localDt = new Date(effLocalMs);
+      const hr = localDt.getUTCHours();
+      let dayBaseMs = Date.UTC(localDt.getUTCFullYear(), localDt.getUTCMonth(), localDt.getUTCDate());
+      let dStem, dBranch, hStem, hBranch;
+
+      // Anchor: 1949-10-01 UTC is Jia-Zi (index 0)
+      const anchor1949 = Date.UTC(1949, 9, 1);
+
+      if (hr === 23) {
+        hBranch = 0;
+        if (ziMode === "23:00") {
+          dayBaseMs += 86400000;
+          const daysDiff = Math.round((dayBaseMs - anchor1949) / 86400000);
+          const dIdx = mod(daysDiff, 60);
+          dStem = dIdx % 10;
+          dBranch = dIdx % 12;
+          hStem = mod((dStem % 5) * 2, 10);
+        } else {
+          const daysDiff = Math.round((dayBaseMs - anchor1949) / 86400000);
+          const dIdx = mod(daysDiff, 60);
+          dStem = dIdx % 10;
+          dBranch = dIdx % 12;
+          const nextStem = (dStem + 1) % 10;
+          hStem = mod((nextStem % 5) * 2, 10);
+        }
+      } else {
+        hBranch = (hr === 0) ? 0 : Math.floor((hr + 1) / 2);
+        const daysDiff = Math.round((dayBaseMs - anchor1949) / 86400000);
+        const dIdx = mod(daysDiff, 60);
+        dStem = dIdx % 10;
+        dBranch = dIdx % 12;
+        hStem = mod((dStem % 5) * 2 + hBranch, 10);
+      }
+
+      const stems = [yStem, mStem, dStem, hStem];
+      const branches = [yBranch, mBranch, dBranch, hBranch];
+      const posNames = ["年柱", "月柱", "日柱", "时柱"];
+
+      const pillars = posNames.map((pos, idx) => {
+        const s = stems[idx];
+        const b = branches[idx];
+        const bChar = BRANCHES[b];
+        const mainStar = idx === 2 ? (gender === "male" ? "元男" : "元女") : tenGod(dStem, s);
+        const hidden = HIDDEN_STEMS[bChar].map(([hsChar, w]) => {
+          const hsIdx = STEMS.indexOf(hsChar);
+          return { stem: hsChar, el: STEM_ELEMENTS[hsIdx], tg: tenGod(dStem, hsIdx), w };
+        });
+
+        const shensha = [];
+        if (TIANYI_MAP[dStem].includes(b) || TIANYI_MAP[yStem].includes(b)) shensha.push("天乙贵人");
+        if (LU_MAP[dStem] === b) shensha.push("禄神");
+        if (YANGREN_MAP[dStem] !== undefined && YANGREN_MAP[dStem] === b) shensha.push("羊刃");
+        if (WENCHANG_MAP[dStem] === b || WENCHANG_MAP[yStem] === b) shensha.push("文昌");
+
+        const checkSrc = [];
+        if (idx !== 0) checkSrc.push(yBranch);
+        if (idx !== 2) checkSrc.push(dBranch);
+        let ym = false, th = false, hg = false;
+        checkSrc.forEach(src => {
+          const [yimaB, taohuaB, huagaiB] = SANHE_SHENSHA[src];
+          if (b === yimaB) ym = true;
+          if (b === taohuaB) th = true;
+          if (b === huagaiB) hg = true;
+        });
+        if (ym) shensha.push("驿马");
+        if (th) shensha.push("桃花");
+        if (hg) shensha.push("华盖");
+
+        return {
+          pos, s, b,
+          stem: STEMS[s], branch: bChar, ganzhi: STEMS[s] + bChar,
+          stemEl: STEM_ELEMENTS[s], branchEl: BRANCH_ELEMENTS[b],
+          mainStar, hidden,
+          nayin: NAYIN_PAIRS[Math.floor(sexagenaryIdx(s, b) / 2)],
+          dmStage: twelveStage(dStem, b),
+          selfStage: twelveStage(s, b),
+          xunkong: xunkong(s, b),
+          shensha
+        };
+      });
+
+      // Five elements weighted distribution
+      const counts = { "木":0, "火":0, "土":0, "金":0, "水":0 };
+      stems.forEach(s => counts[STEM_ELEMENTS[s]]++);
+      branches.forEach(b => counts[BRANCH_ELEMENTS[b]]++);
+
+      const sWeights = [1.0, 1.15, 1.0, 1.0];
+      const bWeights = [1.0, 2.6, 1.25, 1.0];
+      const scores = { "木":0, "火":0, "土":0, "金":0, "水":0 };
+      stems.forEach((s, i) => { scores[STEM_ELEMENTS[s]] += sWeights[i]; });
+      branches.forEach((b, i) => {
+        HIDDEN_STEMS[BRANCHES[b]].forEach(([hsChar, ratio]) => {
+          scores[STEM_ELEMENTS[STEMS.indexOf(hsChar)]] += bWeights[i] * ratio;
+        });
+      });
+      const totalScore = Object.values(scores).reduce((a, b) => a + b, 0);
+      const pcts = {};
+      ELEMENTS_ORDER.forEach(el => { pcts[el] = Math.round((scores[el] / totalScore) * 1000) / 10; });
+
+      const dmEl = STEM_ELEMENTS[dStem];
+      const mbEl = BRANCH_ELEMENTS[mBranch];
+      let cmdState = "死";
+      if (mbEl === dmEl) cmdState = "旺";
+      else if (EL_GEN[mbEl] === dmEl) cmdState = "相";
+      else if (EL_GEN[dmEl] === mbEl) cmdState = "休";
+      else if (EL_CTRL[dmEl] === mbEl) cmdState = "囚";
+
+      const resEl = ELEMENTS_ORDER.find(k => EL_GEN[k] === dmEl);
+      const supportPct = Math.round((pcts[dmEl] + pcts[resEl]) * 10) / 10;
+      let cmdVerdict = "";
+      if (cmdState === "旺" || cmdState === "相") {
+        cmdVerdict = supportPct >= 48
+          ? `日主${STEMS[dStem]}${dmEl}生于${BRANCHES[mBranch]}月处「${cmdState}」地得令，印比能量合计 ${supportPct}%，原局底盘偏旺，宜顺势泄秀或财官约身。`
+          : `日主${STEMS[dStem]}${dmEl}生于${BRANCHES[mBranch]}月处「${cmdState}」地得令，克泄耗分流明显（印比 ${supportPct}%），属得令中和偏活之象。`;
+      } else {
+        cmdVerdict = supportPct >= 46
+          ? `日主${STEMS[dStem]}${dmEl}生于${BRANCHES[mBranch]}月处「${cmdState}」地失令，但干支印比通根得助（合计 ${supportPct}%），属失令有根、身气可任。`
+          : `日主${STEMS[dStem]}${dmEl}生于${BRANCHES[mBranch]}月处「${cmdState}」地失令，全局印比仅占 ${supportPct}%，原局偏弱，首重印比生扶或顺势做功。`;
+      }
+
+      // Qiyun & 10 Luck Pillars
+      const isYangYear = (yStem % 2) === 0;
+      const isForward = (isYangYear && gender === "male") || (!isYangYear && gender === "female");
+      const diffSec = Math.max(0, isForward ? (termCtx.nextJie.utcMs - effUtcMs) / 1000.0 : (effUtcMs - termCtx.prevJie.utcMs) / 1000.0);
+      const totalMonths = diffSec / 21600.0;
+      let qYears = Math.floor(totalMonths / 12);
+      let remM = totalMonths - qYears * 12;
+      let qMonths = Math.floor(remM);
+      let qDays = Math.round((remM - qMonths) * 30);
+      if (qDays >= 30) { qDays -= 30; qMonths += 1; }
+      if (qMonths >= 12) { qMonths -= 12; qYears += 1; }
+
+      const qiyunMs = effLocalMs + (diffSec / 259200.0) * 365.2425 * 86400000.0;
+      const qiyunDt = new Date(qiyunMs);
+      const qiyunYear = qiyunDt.getUTCFullYear();
+      const startAge = Math.max(1, qiyunYear - localDt.getUTCFullYear());
+
+      const mGzIdx = sexagenaryIdx(mStem, mBranch);
+      const stepSign = isForward ? 1 : -1;
+      const luckPillars = [];
+      for (let step = 1; step <= 10; step++) {
+        const lpIdx = mod(mGzIdx + stepSign * step, 60);
+        const lps = lpIdx % 10;
+        const lpb = lpIdx % 12;
+        const mainH = STEMS.indexOf(HIDDEN_STEMS[BRANCHES[lpb]][0][0]);
+        const sy = qiyunYear + (step - 1) * 10;
+        const sa = startAge + (step - 1) * 10;
+        luckPillars.push({
+          step,
+          ganzhi: STEMS[lps] + BRANCHES[lpb],
+          stemTg: tenGod(dStem, lps),
+          branchTg: tenGod(dStem, mainH),
+          startYear: sy,
+          endYear: sy + 9,
+          startAge: sa,
+          endAge: sa + 9
+        });
+      }
+
+      return {
+        st,
+        termCtx,
+        pillars,
+        dStem,
+        dayMaster: STEMS[dStem],
+        dayMasterEl: dmEl,
+        pcts,
+        counts,
+        cmdState,
+        cmdVerdict,
+        luckDir: isForward ? "顺排" : "逆排",
+        qYears, qMonths, qDays,
+        qiyunDate: `${qiyunYear}-${pad2(qiyunDt.getUTCMonth()+1)}-${pad2(qiyunDt.getUTCDate())}`,
+        luckPillars
+      };
+    }
+
+    // ==================== RENDER BAZI UI ====================
+    const citySelect = document.getElementById("inp-city");
+    const lyCitySelect = document.getElementById("ly-city");
+
+    KERNEL_DATA.cities.forEach((c, idx) => {
+      const opt1 = document.createElement("option");
+      opt1.value = String(idx);
+      opt1.textContent = `${c.n} (${c.r} · ${c.lon.toFixed(2)}°)`;
+      if (c.n === "乌鲁木齐") opt1.selected = true;
+      citySelect.appendChild(opt1);
+
+      const opt2 = document.createElement("option");
+      opt2.value = String(idx);
+      opt2.textContent = `${c.n} (${c.r})`;
+      if (c.n === "北京") opt2.selected = true;
+      lyCitySelect.appendChild(opt2);
+    });
+
+    function runBaziRender() {
+      const dateStr = document.getElementById("inp-date").value || "1988-07-15";
+      const timeStr = document.getElementById("inp-time").value || "00:30";
+      const cityIdx = Number(citySelect.value) || 0;
+      const cityObj = KERNEL_DATA.cities[cityIdx];
+      const lonRaw = document.getElementById("inp-lon").value.trim();
+      const customLon = lonRaw === "" ? null : parseFloat(lonRaw);
+      const gender = document.getElementById("inp-gender").value;
+      const ziMode = document.getElementById("inp-zimode").value;
+
+      const uncal = computeBaziChart(dateStr, timeStr, cityObj, customLon, gender, ziMode, false);
+      const cal = computeBaziChart(dateStr, timeStr, cityObj, customLon, gender, ziMode, true);
+      const st = cal.st;
+
+      const changedPos = [];
+      for (let i = 0; i < 4; i++) {
+        if (uncal.pillars[i].ganzhi !== cal.pillars[i].ganzhi) {
+          changedPos.push(cal.pillars[i].pos);
+        }
+      }
+
+      const headlineEl = document.getElementById("verdict-headline");
+      const badgeEl = document.getElementById("verdict-badge");
+
+      if (changedPos.length > 0) {
+        const dmAlert = uncal.dayMaster !== cal.dayMaster
+          ? `（日主由「${uncal.dayMaster}${uncal.dayMasterEl}」翻转为「${cal.dayMaster}${cal.dayMasterEl}」）`
+          : "";
+        headlineEl.textContent = `检测到 ${changedPos.join(" / ")} 发生干支翻转 ${dmAlert}`;
+        badgeEl.innerHTML = `<span class="diff-badge-flipped">已拦截历法偏差 · ${changedPos.length} 柱纠正</span>`;
+      } else {
+        headlineEl.textContent = `经 ${st.cityName} 真太阳时秒级校准，总时差未跨越交界，四柱干支核验一致`;
+        badgeEl.innerHTML = `<span class="diff-badge-same">四柱边界稳固</span>`;
+      }
+
+      document.getElementById("verdict-metrics").innerHTML = `
+        <div class="metric-item">
+          <span class="label">原始钟表时间</span>
+          <strong>${formatNaiveMs(st.clockMs)}</strong>
+        </div>
+        <div class="metric-item">
+          <span class="label">校准后真太阳时</span>
+          <strong style="color: var(--gold-soft);">${formatNaiveMs(st.trueSolarMs)}</strong>
+        </div>
+        <div class="metric-item">
+          <span class="label">夏令时 / 经度时差</span>
+          <strong>${formatSignedSec(st.dstSec)} / ${formatSignedSec(st.lonOffsetSec)}</strong>
+        </div>
+        <div class="metric-item">
+          <span class="label">天文均时差 / 累计总纠偏</span>
+          <strong>${formatSignedSec(st.eotSec)} / ${formatSignedSec(st.totalSec)}</strong>
+        </div>
+      `;
+
+      // Render side-by-side comparison boxes
+      const renderMini = (chartObj, otherObj, title, tag, isCal) => {
+        const chips = chartObj.pillars.map((p, i) => {
+          const isDiff = p.ganzhi !== otherObj.pillars[i].ganzhi;
+          return `
+            <div class="pillar-chip ${isDiff ? "changed" : ""}">
+              <div class="pos">${p.pos}${isDiff ? " · 异" : ""}</div>
+              <div class="gz">${p.ganzhi}</div>
+              <div class="pos">${p.mainStar}</div>
+            </div>
+          `;
+        }).join("");
+        return `
+          <div class="compare-box ${isCal ? "calibrated" : ""}">
+            <div class="compare-box-title">
+              <span>${title}</span>
+              <span>${tag}</span>
+            </div>
+            <div class="pillars-mini">${chips}</div>
+          </div>
+        `;
+      };
+
+      document.getElementById("compare-pillars-grid").innerHTML =
+        renderMini(uncal, cal, "未校准平太阳时钟表直排", "通用裸连 LLM 常见误排", false) +
+        renderMini(cal, uncal, "真太阳时天文校准后真值", `${st.cityName} ${st.lon.toFixed(2)}°`, true);
+
+      // Render full matrix
+      const prevBj = formatNaiveMs(cal.termCtx.prevJie.utcMs + 8 * 3600000, false);
+      const nextBj = formatNaiveMs(cal.termCtx.nextJie.utcMs + 8 * 3600000, false);
+      document.getElementById("jieqi-tag").textContent =
+        `太阳视黄经 ${cal.termCtx.sunLon.toFixed(4)}° | 上一节：${cal.termCtx.prevJie.name}(${prevBj}) -> 下一节：${cal.termCtx.nextJie.name}(${nextBj})`;
+
+      const ps = cal.pillars;
+      document.getElementById("bazi-matrix-table").innerHTML = `
+        <thead>
+          <tr>
+            <th style="text-align:left;">排盘维度</th>
+            <th>年柱</th>
+            <th>月柱 (月令提纲)</th>
+            <th>日柱 (日主坐支)</th>
+            <th>时柱</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td class="row-label">主星 (十神)</td>
+            ${ps.map(p => `<td><strong>${p.mainStar}</strong></td>`).join("")}
+          </tr>
+          <tr>
+            <td class="row-label">天干</td>
+            ${ps.map(p => `<td><span class="gz-large ${EL_CLASS[p.stemEl]}">${p.stem}</span> <small>(${p.stemEl})</small></td>`).join("")}
+          </tr>
+          <tr>
+            <td class="row-label">地支</td>
+            ${ps.map(p => `<td><span class="gz-large ${EL_CLASS[p.branchEl]}">${p.branch}</span> <small>(${p.branchEl})</small></td>`).join("")}
+          </tr>
+          <tr>
+            <td class="row-label">藏干 (副星)</td>
+            ${ps.map(p => `<td>${p.hidden.map(h => `${h.stem}<small style="color:var(--ink-muted)">(${h.tg})</small>`).join(" &middot; ")}</td>`).join("")}
+          </tr>
+          <tr>
+            <td class="row-label">星运 / 自坐</td>
+            ${ps.map(p => `<td>${p.dmStage} / <span style="color:var(--ink-muted)">${p.selfStage}</span></td>`).join("")}
+          </tr>
+          <tr>
+            <td class="row-label">旬空 / 纳音</td>
+            ${ps.map(p => `<td>${p.xunkong}空 &middot; ${p.nayin}</td>`).join("")}
+          </tr>
+          <tr>
+            <td class="row-label">常用神煞</td>
+            ${ps.map(p => `<td>${p.shensha.length ? p.shensha.join("、") : "—"}</td>`).join("")}
+          </tr>
+        </tbody>
+      `;
+
+      // Render Five Elements
+      document.getElementById("month-state-tag").textContent = `月令状态：${cal.cmdState}`;
+      document.getElementById("elements-bars").innerHTML = ELEMENTS_ORDER.map(el => {
+        const pct = cal.pcts[el];
+        const cnt = cal.counts[el];
+        return `
+          <div class="el-row">
+            <strong>${el} (${cnt})</strong>
+            <div class="el-track"><div class="el-fill ${FILL_CLASS[el]}" style="width:${pct}%"></div></div>
+            <span class="tabular" style="text-align:right;">${pct.toFixed(1)}%</span>
+          </div>
+        `;
+      }).join("");
+      document.getElementById("month-verdict-note").textContent = cal.cmdVerdict;
+
+      // Render 10 Luck Pillars
+      document.getElementById("qiyun-tag").textContent =
+        `${cal.luckDir} · ${cal.qYears}年${cal.qMonths}月${cal.qDays}天起运 (${cal.qiyunDate})`;
+      document.getElementById("luck-steps-grid").innerHTML = cal.luckPillars.map(lp => `
+        <div class="luck-cell">
+          <div class="step-no">第 ${lp.step} 步</div>
+          <div class="step-gz">${lp.ganzhi}</div>
+          <div class="step-tg">${lp.stemTg} / ${lp.branchTg}</div>
+          <div class="step-yr tabular">${lp.startYear}–${lp.endYear} (${lp.startAge}岁)</div>
+        </div>
+      `).join("");
+
+      // Render Classical Canons
+      const dts = KERNEL_DATA.ditiansui[cal.dayMaster];
+      const qtKey = `${cal.dayMaster}${cal.pillars[1].branch}`;
+      const qt = KERNEL_DATA.qiongtong[qtKey];
+      const stemSet = new Set(cal.pillars.map(p => p.stem));
+      const rootSet = new Set(cal.pillars.flatMap(p => p.hidden.map(h => h.stem)));
+      const inStems = qt.gods.filter(g => stemSet.has(g));
+      const inRoots = qt.gods.filter(g => rootSet.has(g));
+
+      const mainMStar = cal.pillars[1].hidden[0].tg;
+      const tgInfo = KERNEL_DATA.tenGods[mainMStar];
+
+      document.getElementById("canon-results-grid").innerHTML = `
+        <div class="canon-box">
+          <h4>《滴天髓·天干体象》 · ${cal.dayMaster}${cal.dayMasterEl}（${dts.label}）</h4>
+          <div class="canon-quote">「${dts.verse}」</div>
+          <p class="canon-meta"><strong>体性提要：</strong>${dts.essence}</p>
+          ${tgInfo ? `<p class="canon-meta" style="margin-top:8px;"><strong>月令本气（${mainMStar}）现代职能：</strong>${tgInfo.core_drive}｜适配：${tgInfo.modern_roles.join(" / ")}</p>` : ""}
+        </div>
+        <div class="canon-box">
+          <h4>《穷通宝鉴·${cal.dayMaster}日${cal.pillars[1].branch}月》 · ${qt.season}</h4>
+          <div class="canon-quote">「${qt.excerpt}」</div>
+          <p class="canon-meta"><strong>气候提纲参考字：</strong>${qt.gods.join("、")}（${qt.summary}）</p>
+          <p class="canon-meta" style="margin-top:6px;">
+            <strong>原局字面核对：</strong>天干透出 [${inStems.length ? inStems.join("、") : "未透"}] &middot;
+            地支藏根 [${inRoots.length ? inRoots.join("、") : "未见"}]
+          </p>
+        </div>
+      `;
+    }
+
+    // ==================== LIUYAO ENGINE IN JS ====================
+    const TRIGRAM_MAP = {
+      "111": ["乾", "金"], "110": ["兑", "金"], "101": ["离", "火"], "100": ["震", "木"],
+      "011": ["巽", "木"], "010": ["坎", "水"], "001": ["艮", "土"], "000": ["坤", "土"]
+    };
+    const NAJIA_IN = {
+      "乾":["甲子","甲寅","甲辰"], "坎":["戊寅","戊辰","戊午"], "艮":["丙辰","丙午","丙申"], "震":["庚子","庚寅","庚辰"],
+      "巽":["辛丑","辛亥","辛酉"], "离":["己卯","己丑","己亥"], "坤":["乙未","乙巳","乙卯"], "兑":["丁巳","丁卯","丁丑"]
+    };
+    const NAJIA_OUT = {
+      "乾":["壬午","壬申","壬戌"], "坎":["戊申","戊戌","戊子"], "艮":["丙戌","丙子","丙寅"], "震":["庚午","庚申","庚戌"],
+      "巽":["辛未","辛巳","辛卯"], "离":["己酉","己未","己巳"], "坤":["癸丑","癸亥","癸酉"], "兑":["丁亥","丁酉","丁未"]
+    };
+    const SIX_BEASTS = ["青龙", "朱雀", "勾陈", "螣蛇", "白虎", "玄武"];
+    const BEAST_START = { "甲":0, "乙":0, "丙":1, "丁":1, "戊":2, "己":3, "庚":4, "辛":4, "壬":5, "癸":5 };
+    const CLASH_MAP = { "子":"午","午":"子","丑":"未","未":"丑","寅":"申","申":"寅","卯":"酉","酉":"卯","辰":"戌","戌":"辰","巳":"亥","亥":"巳" };
+
+    function resolvePalaceJs(lBits, uBits) {
+      const x = `${lBits[0]^uBits[0]}${lBits[1]^uBits[1]}${lBits[2]^uBits[2]}`;
+      const invL = [1-lBits[0], 1-lBits[1], 1-lBits[2]].join("");
+      const uKey = uBits.join("");
+      const lKey = lBits.join("");
+      let pKey = uKey, rank = "本宫卦", shi = 5;
+      if (x === "100") { pKey = uKey; rank = "一世卦"; shi = 0; }
+      else if (x === "110") { pKey = uKey; rank = "二世卦"; shi = 1; }
+      else if (x === "111") { pKey = uKey; rank = "三世卦"; shi = 2; }
+      else if (x === "011") { pKey = invL; rank = "四世卦"; shi = 3; }
+      else if (x === "001") { pKey = invL; rank = "五世卦"; shi = 4; }
+      else if (x === "101") { pKey = invL; rank = "游魂卦"; shi = 3; }
+      else if (x === "010") { pKey = lKey; rank = "归魂卦"; shi = 2; }
+      const [pName, pEl] = TRIGRAM_MAP[pKey];
+      return { pName, pEl, rank, shi, ying: (shi + 3) % 6 };
+    }
+
+    function sixRelJs(pEl, lineEl) {
+      if (pEl === lineEl) return "兄弟";
+      if (EL_GEN[lineEl] === pEl) return "父母";
+      if (EL_GEN[pEl] === lineEl) return "子孙";
+      if (EL_CTRL[pEl] === lineEl) return "妻财";
+      return "官鬼";
+    }
+
+    function renderLiuyao() {
+      const raw = [1,2,3,4,5,6].map(i => Number(document.getElementById(`ly-l${i}`).value));
+      const dateStr = document.getElementById("ly-date").value || "2026-11-15";
+      const timeStr = document.getElementById("ly-time").value || "14:20";
+      const cObj = KERNEL_DATA.cities[Number(lyCitySelect.value) || 0];
+      const bazi = computeBaziChart(dateStr, timeStr, cObj, null, "male", "23:00", true);
+
+      const pBits = raw.map(v => (v === 7 || v === 9) ? 1 : 0);
+      const cBits = raw.map(v => (v === 9 ? 0 : (v === 6 ? 1 : (v === 7 ? 1 : 0))));
+      const nBits = [pBits[1], pBits[2], pBits[3], pBits[2], pBits[3], pBits[4]];
+
+      const pLow = TRIGRAM_MAP[pBits.slice(0,3).join("")][0];
+      const pUp = TRIGRAM_MAP[pBits.slice(3,6).join("")][0];
+      const cLow = TRIGRAM_MAP[cBits.slice(0,3).join("")][0];
+      const cUp = TRIGRAM_MAP[cBits.slice(3,6).join("")][0];
+      const nLow = TRIGRAM_MAP[nBits.slice(0,3).join("")][0];
+      const nUp = TRIGRAM_MAP[nBits.slice(3,6).join("")][0];
+
+      const pZy = KERNEL_DATA.zhouyi[`${pUp}_${pLow}`];
+      const cZy = KERNEL_DATA.zhouyi[`${cUp}_${cLow}`];
+      const nZy = KERNEL_DATA.zhouyi[`${nUp}_${nLow}`];
+
+      const pal = resolvePalaceJs(pBits.slice(0,3), pBits.slice(3,6));
+      const pNajia = [...NAJIA_IN[pLow], ...NAJIA_OUT[pUp]];
+      const cNajia = [...NAJIA_IN[cLow], ...NAJIA_OUT[cUp]];
+      const pureNajia = [...NAJIA_IN[pal.pName], ...NAJIA_OUT[pal.pName]];
+
+      const pRels = pNajia.map(gz => sixRelJs(pal.pEl, BRANCH_ELEMENTS[BRANCHES.indexOf(gz[1])]));
+      const missing = ["父母","兄弟","子孙","妻财","官鬼"].filter(r => !pRels.includes(r));
+      const fushenMap = {};
+      if (missing.length > 0) {
+        pureNajia.forEach((gz, idx) => {
+          const el = BRANCH_ELEMENTS[BRANCHES.indexOf(gz[1])];
+          const rel = sixRelJs(pal.pEl, el);
+          if (missing.includes(rel)) fushenMap[idx] = `${rel}${gz}`;
+        });
+      }
+
+      const bStart = BEAST_START[bazi.pillars[2].stem];
+      const labels = ["初爻","二爻","三爻","四爻","五爻","上爻"];
+
+      document.getElementById("ly-plate-title").textContent =
+        `本卦：${pZy.full}（${pal.pName}宫·${pal.rank}） ｜ 互卦：${nZy.full} ｜ 之卦：${cZy.full}`;
+      document.getElementById("ly-stem-meta").textContent =
+        `${bazi.pillars[0].ganzhi}年 ${bazi.pillars[1].ganzhi}月 ${bazi.pillars[2].ganzhi}日(${bazi.pillars[2].xunkong}空 / ${CLASH_MAP[bazi.pillars[1].branch]}破)`;
+
+      let rowsHtml = "";
+      for (let i = 5; i >= 0; i--) {
+        const rv = raw[i];
+        const isMov = (rv === 6 || rv === 9);
+        const barHtml = pBits[i] === 1
+          ? `<span class="liuyao-bar-solid"></span>`
+          : `<span class="liuyao-bar-broken"><i></i><i></i></span>`;
+        const sy = i === pal.shi ? "<strong>世</strong>" : (i === pal.ying ? "应" : "");
+        const movTag = rv === 9 ? " [老阳动]" : (rv === 6 ? " [老阴动]" : "");
+        const pGz = pNajia[i];
+        const pEl = BRANCH_ELEMENTS[BRANCHES.indexOf(pGz[1])];
+        let cCell = "—";
+        if (isMov) {
+          const cGz = cNajia[i];
+          const cEl = BRANCH_ELEMENTS[BRANCHES.indexOf(cGz[1])];
+          cCell = `${sixRelJs(pal.pEl, cEl)}${cGz} (${cEl})`;
+        }
+        rowsHtml += `
+          <tr>
+            <td class="row-label">${labels[i]}</td>
+            <td>${SIX_BEASTS[(bStart + i) % 6]}</td>
+            <td>${fushenMap[i] || "—"}</td>
+            <td><strong>${pRels[i]}${pGz}</strong> (${pEl})</td>
+            <td>${barHtml}</td>
+            <td>${sy}${movTag || (!sy ? "—" : "")}</td>
+            <td>${cCell}</td>
+          </tr>
+        `;
+      }
+
+      document.getElementById("ly-matrix-table").innerHTML = `
+        <thead>
+          <tr>
+            <th style="text-align:left;">爻位</th>
+            <th>六神</th>
+            <th>伏神</th>
+            <th>本卦六亲·纳甲</th>
+            <th>卦画</th>
+            <th>世应 / 发动</th>
+            <th>之卦变爻</th>
+          </tr>
+        </thead>
+        <tbody>${rowsHtml}</tbody>
+      `;
+
+      document.getElementById("ly-zhouyi-texts").innerHTML = `
+        <div class="canon-box">
+          <h4>本卦《周易》第 ${pZy.no} 卦 · ${pZy.full}</h4>
+          <div class="canon-quote">${pZy.judgment}</div>
+          <p class="canon-meta"><strong>象曰：</strong>${pZy.image}</p>
+        </div>
+        <div class="canon-box">
+          <h4>之卦《周易》第 ${cZy.no} 卦 · ${cZy.full}</h4>
+          <div class="canon-quote">${cZy.judgment}</div>
+          <p class="canon-meta"><strong>象曰：</strong>${cZy.image}</p>
+        </div>
+      `;
+    }
+
+    // ==================== INTERACTION WIRING ====================
+    const PRESETS = {
+      urumqi_dst: { date: "1988-07-15", time: "00:30", city: "乌鲁木齐", gender: "female", zi: "23:00" },
+      lhasa_lichun: { date: "2024-02-04", time: "16:35", city: "拉萨", gender: "male", zi: "23:00" },
+      harbin_zi: { date: "1995-11-03", time: "22:42", city: "哈尔滨", gender: "male", zi: "23:00" },
+      taipei_nodst: { date: "1988-07-15", time: "12:10", city: "台北", gender: "male", zi: "23:00" }
+    };
+
+    document.querySelectorAll(".preset-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const p = PRESETS[btn.dataset.preset];
+        if (!p) return;
+        document.getElementById("inp-date").value = p.date;
+        document.getElementById("inp-time").value = p.time;
+        document.getElementById("inp-lon").value = "";
+        document.getElementById("inp-gender").value = p.gender;
+        document.getElementById("inp-zimode").value = p.zi;
+        const idx = KERNEL_DATA.cities.findIndex(c => c.n === p.city);
+        if (idx >= 0) citySelect.value = String(idx);
+        runBaziRender();
+      });
+    });
+
+    document.getElementById("bazi-form").addEventListener("submit", e => {
+      e.preventDefault();
+      runBaziRender();
+    });
+
+    ["inp-city", "inp-gender", "inp-zimode"].forEach(id => {
+      document.getElementById(id).addEventListener("change", runBaziRender);
+    });
+
+    const tabBazi = document.getElementById("tab-bazi");
+    const tabLiuyao = document.getElementById("tab-liuyao");
+    const panelBazi = document.getElementById("panel-bazi");
+    const panelLiuyao = document.getElementById("panel-liuyao");
+
+    tabBazi.addEventListener("click", () => {
+      tabBazi.classList.add("active");
+      tabLiuyao.classList.remove("active");
+      tabBazi.setAttribute("aria-selected", "true");
+      tabLiuyao.setAttribute("aria-selected", "false");
+      panelBazi.classList.remove("hidden");
+      panelLiuyao.classList.add("hidden");
+    });
+
+    tabLiuyao.addEventListener("click", () => {
+      tabLiuyao.classList.add("active");
+      tabBazi.classList.remove("active");
+      tabLiuyao.setAttribute("aria-selected", "true");
+      tabBazi.setAttribute("aria-selected", "false");
+      panelLiuyao.classList.remove("hidden");
+      panelBazi.classList.add("hidden");
+      renderLiuyao();
+    });
+
+    document.getElementById("btn-cast-manual").addEventListener("click", renderLiuyao);
+    document.getElementById("btn-cast-random").addEventListener("click", () => {
+      const buf = new Uint8Array(6);
+      if (window.crypto && window.crypto.getRandomValues) {
+        window.crypto.getRandomValues(buf);
+      } else {
+        for (let i = 0; i < 6; i++) buf[i] = Math.floor(Math.random() * 256);
+      }
+      for (let i = 0; i < 6; i++) {
+        const b = buf[i];
+        const sum = ((b & 1) ? 3 : 2) + ((b & 2) ? 3 : 2) + ((b & 4) ? 3 : 2);
+        document.getElementById(`ly-l${i + 1}`).value = String(sum);
+      }
+      renderLiuyao();
+    });
+
+    // Subtle Obsidian Spotlight pointer tracking (respects reduced motion)
+    const spotCard = document.getElementById("obsidian-spotlight-card");
+    if (spotCard && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      spotCard.addEventListener("pointermove", e => {
+        const rect = spotCard.getBoundingClientRect();
+        spotCard.style.setProperty("--spot-x", `${e.clientX - rect.left}px`);
+        spotCard.style.setProperty("--spot-y", `${e.clientY - rect.top}px`);
+      });
+    }
+
+    // Initial deterministic render on load
+    runBaziRender();
+    renderLiuyao();
+  </script>
+</body>
+</html>

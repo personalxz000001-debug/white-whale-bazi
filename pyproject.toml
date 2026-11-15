@@ -1,0 +1,89 @@
+[build-system]
+requires = ["setuptools>=68.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "white-whale-bazi"
+version = "0.2.0"
+description = "Deterministic True Solar Time Bazi (Four Pillars), Public-Domain Classical Canon Matcher, Najia Liuyao Hexagram Engine, and MCP Server — zero runtime dependencies."
+readme = "README.md"
+license = "MIT"
+requires-python = ">=3.10"
+authors = [
+    { name = "White Whale Lab", email = "opensource@baijingce.com" }
+]
+keywords = [
+    "bazi",
+    "four-pillars",
+    "true-solar-time",
+    "solar-terms",
+    "liuyao",
+    "iching",
+    "qiongtongbaojian",
+    "ditiansui",
+    "mcp",
+    "agent-skill",
+]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Intended Audience :: Developers",
+    "Intended Audience :: Science/Research",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Topic :: Scientific/Engineering :: Astronomy",
+    "Topic :: Software Development :: Libraries :: Python Modules",
+    "Typing :: Typed",
+]
+dependencies = []
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8.0.0",
+    "ruff>=0.6.0",
+    "mypy>=1.11.0",
+]
+
+[dependency-groups]
+dev = [
+    "pytest>=8.0.0",
+    "ruff>=0.6.0",
+    "mypy>=1.11.0",
+]
+
+[project.urls]
+Homepage = "https://www.baijingce.com/?ch=github"
+Repository = "https://github.com/personalxz000001-debug/white-whale-bazi"
+Documentation = "https://www.baijingce.com/?ch=github"
+Issues = "https://github.com/personalxz000001-debug/white-whale-bazi/issues"
+Discussions = "https://github.com/personalxz000001-debug/white-whale-bazi/discussions"
+
+[project.scripts]
+ww-bazi = "white_whale_bazi.cli:main"
+ww-bazi-mcp = "white_whale_bazi.mcp_server:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+white_whale_bazi = ["py.typed", "protocol/*.json"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"
+
+[tool.ruff]
+target-version = "py310"
+line-length = 108
+src = ["src", "tests"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP"]
+ignore = ["E501"]
+
+[tool.mypy]
+python_version = "3.10"
+strict = true
+packages = ["white_whale_bazi"]
