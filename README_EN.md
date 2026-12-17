@@ -48,6 +48,7 @@ We open-source our True Solar Time astronomical kernel, standard MCP / Agent Ski
 Online web app: [baijingce.com](https://www.baijingce.com/?ch=github) — Online True Solar Time conversion, traditional calendar charting, and plain-language interpretations.
 
 > **Note on Structural Dimensions**: The current framework organizes interpretations across structure, timing cycles, and environmental context. Relative weights reflect internal rule design and have not been validated by independent statistical studies for predicting real-world life outcomes.
+
 ---
 
 ## Table of Contents
@@ -56,21 +57,21 @@ Online web app: [baijingce.com](https://www.baijingce.com/?ch=github) — Online
 | :---: | :--- | :--- |
 | 1 | [1. What's New](#1-whats-new) | Day-Master × Month-Command calibration, 823 green assertions, zero-jargon dual-mode compiler |
 | 2 | [2. Why We Rebuilt From Scratch](#2-why-we-rebuilt-from-scratch) | Solving the 6 root failures of generic LLM Bazi & static hexagram lookup |
-| 3 | [3. Four Core Engineering Pillars](#3-four-core-engineering-pillars) | Four-lineage benchmark gate, A-tier asset coordinates, Bazi×Liuyao fusion, blind privacy |
+| 3 | [3. Four Core Engineering Pillars](#3-four-core-engineering-pillars) | Four-lineage benchmark gate, structured reference ranges, Bazi×Liuyao fusion, clear data scope |
 | 4 | [4. Quick Start (CLI / MCP / Skill)](#4-quick-start-cli--mcp--skill) | Run locally in 30 seconds; plug into Claude Code, Cursor, or Antigravity |
 | 5 | [5. True Solar Time & Ephemeris Kernel](#5-true-solar-time--ephemeris-kernel) | VSOP87D solar longitude vs. Meeus Equation of Time & repository layout |
 | 6 | [6. Standalone Offline HTML Demo](#6-standalone-offline-html-demo) | Lightweight local verification desk vs. the full `baijingce.com` platform |
 | 7 | [7. Open-Source vs. Proprietary Boundary](#7-open-source-vs-proprietary-boundary) | Transparent breakdown of permanent MIT modules vs. online core IP |
 | 8 | [8. Maintenance Cadence & Contributing](#8-maintenance-cadence--contributing) | Sync schedule, astronomical edge-case reports, and PR guidelines |
-| 9 | [9. License & Privacy Invariants](#9-license--privacy-invariants) | MIT code, public-domain canons, zero browser storage, and physical shred |
+| 9 | [9. License & Privacy Invariants](#9-license--privacy-invariants) | MIT code, public-domain canons, and local toolkit vs. web app data scope |
 | 10 | [10. About & Contact](#10-about--contact) | Dual-layer tech stack, ICP filing, and community channels |
 
 ---
 
 ## 1. What's New
 
-1. **Full 120-Group Classical Canon Alignment**: While the live engine completed 823/823 regression assertions across *Qiong Tong Bao Jian* and *Zi Ping Zhen Quan*, this repository now ships a complete public-domain matcher covering all 10 Day Masters in *Di Tian Sui* (`滴天髓`) and all `10 × 12 = 120` Stem-Month seasonal climate entries in *Qiong Tong Bao Jian* (`穷通宝鉴`).
-2. **Second-Level True Solar Time Diffing**: Pure Python 3.10+ standard-library implementation of truncated VSOP87D solar apparent longitude (matching Purple Mountain Observatory solar term instants within `±5s`), Jean Meeus Equation of Time, 400 offline city coordinates, and automatic 1986–1991 PRC Daylight Saving Time (`-1h`) rollback.
+1. **Full 120-Group Classical Canon Alignment**: While the live engine completed 823/823 regression assertions across *Qiong Tong Bao Jian* and *Zi Ping Zhen Quan*, this repository ships a complete public-domain matcher covering all 10 Day Masters in *Di Tian Sui* (`滴天髓`) and all `10 × 12 = 120` Stem-Month seasonal climate entries in *Qiong Tong Bao Jian* (`穷通宝鉴`).
+2. **Second-Level True Solar Time Diffing**: Pure Python 3.10+ standard-library implementation of truncated VSOP87D solar apparent longitude (matching Purple Mountain Observatory solar term instants within `±5s`), Jean Meeus Equation of Time, built-in offline city coordinates, and automatic 1986–1991 PRC Daylight Saving Time (`-1h`) rollback.
 3. **Zero-Dependency MCP Server & Anti-Hedging Schema**: Ships `ww-bazi-mcp` over standard `stdio` JSON-RPC with zero third-party runtime packages, ready for immediate mounting in AI coding agents.
 
 ## 2. Why We Rebuilt From Scratch
@@ -82,14 +83,14 @@ Generic prompt-wrapped chatbots fail at Bazi and Liuyao due to **6 structural de
 3. **Single-School Overfitting**: Applying rigid textbook slogans without checking pattern-breaking clashes or luck-cycle rescues.
 4. **Two-Sided Hedging**: Outputting non-falsifiable mush like *"suitable for both steady employment and bold entrepreneurship."*
 5. **Corporate Buzzword Soup & Sexagenary Riddles**: Leaving users with raw stem-branch jargon instead of concrete Gregorian years, months, and ages.
-6. **Identical Fortune Slips for Identical Hexagrams**: Static databases hand two people who cast the same hexagram at the same minute the exact same text. Our live engine binds Liuyao moving-line elements directly to each individual's Bazi favorable/unfavorable gods — a surging Fire moving line signals a breakthrough for a Fire-favorable chart, yet warns of reckless burn for a Fire-averse chart.
+6. **Identical Fortune Slips for Identical Hexagrams**: Static databases hand two people who cast the same hexagram at the same minute the exact same text. Our live engine binds Liuyao moving-line elements directly to each individual's Bazi structure — a surging Fire moving line reads differently for a Fire-favorable chart than for a Fire-averse chart.
 
 ## 3. Four Core Engineering Pillars
 
 * **Four-Lineage Synthesis × 823-Assertion Release Gate**: Combines *Di Tian Sui*, *Qiong Tong Bao Jian*, *Zi Ping Zhen Quan*, and orthodox *Mangpai* work-structure chains, gated by 46 classical archetypes and 22 contest benchmark cases.
-* **Quantitative Precision**: Translates abstract auspiciousness into dual-track A-tier wealth coordinates (e.g., `A7.2 ~ A7.7`), career track verdicts, and exact Gregorian calendar windows.
-* **Dynamic Three-Coin × Personal Bazi Cross-Casting**: Evaluates Primary (surface deadlock), Nuclear (hidden subtext), and Changed (final trajectory) hexagrams against the user's natal Bazi chart in real time.
-* **Dual-View Compiler × Developer-Blind Privacy**: Instant toggle between zero-jargon Plain Vernacular and full Classical Deduction, backed by zero browser storage, end-to-end envelope encryption, and one-click physical deletion on [baijingce.com](https://www.baijingce.com/?ch=github).
+* **Structured Reference Coordinates**: Translates classical terminology into structured asset-tier reference ranges, career-fit reflections, and concrete Gregorian calendar windows.
+* **Dynamic Three-Coin × Personal Bazi Cross-Casting**: Evaluates Primary, Nuclear, and Changed hexagrams alongside the user's natal Bazi chart in real time.
+* **Dual-View Compiler × Clear Data Scope**: Instant toggle between zero-jargon Plain Vernacular and Classical Deduction; local CLI/MCP tools run locally without sending inputs to our servers, while data export and deletion on [baijingce.com](https://www.baijingce.com/?ch=github) follow the published Privacy Center rules.
 
 ## 4. Quick Start (CLI / MCP / Skill)
 
