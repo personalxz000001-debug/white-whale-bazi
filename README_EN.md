@@ -28,29 +28,26 @@ have different feature scopes.
 [![Benchmarks](https://img.shields.io/badge/Benchmarks-823%2F823_Passing-16a34a)](#)
 [![Code License](https://img.shields.io/badge/Code-MIT-0f172a)](./LICENSE)
 [![MCP & Skill](https://img.shields.io/badge/MCP_%26_Skill-Ready-b45309)](#4-quick-start-cli--mcp--skill)
-[![Privacy](https://img.shields.io/badge/Browser_Storage-Zero-334155)](#9-license--privacy-invariants)
 
 ---
 
 **1. Philosophy**: Classical Chinese BaZi (Four Pillars) and Liuyao (Six-Line Najia) are traditional calendar and classical deduction frameworks preserved across centuries of canonical texts. Our goal is to make these classical rules transparent and verifiable with modern astronomical engineering, supporting structured personal reflection.
 
-We open-source our global True Solar Time astronomical kernel, standard MCP / Agent Skill adapters, and Anti-Hedging output protocol under MIT because **classical schools represent shared human heritage rather than gated barriers**. Sound seasonal climate balancing (*Tiaohou*) and structural analysis should evolve through open engineering scrutiny.
+We open-source our True Solar Time astronomical kernel, standard MCP / Agent Skill adapters, and Anti-Hedging output protocol under MIT because **classical schools represent shared human heritage rather than gated barriers**. Sound seasonal climate balancing (*Tiaohou*) and structural analysis should evolve through open engineering scrutiny.
 
 **2. Engine Baseline**: White Whale combines a deterministic astronomical & four-lineage rule chain with real-time cross-deduction — **an 823-assertion automated rule-checked BaZi & classical deduction toolkit grounded in four classical lineages**:
 
-| Milestone | Classical Archetypes | Real-World & Contest Benchmarks | Release Gate Assertions | Real-Time Delivery Spec |
+| Milestone | Classical Archetypes | Contest Benchmarks | Release Gate Assertions | Real-Time Delivery Spec |
 | :--- | :--- | :--- | :--- | :--- |
-| **v2.0 Four-Lineage Engine** (Live) | **46 Archetypes** | **22 Contest Cases + 140 Blind Tests** | **823 Assertions (100% Pass)** | **~12,000 CJK chars + 15-page A4 PDF** |
+| **v2.0 Four-Lineage Engine** (Live) | **46 Archetypes** | **22 Contest Cases** | **823 Assertions (Pass)** | **~12,000 CJK chars + 15-page A4 PDF** |
 | v1.0 Initial Baseline | 36 Archetypes | Sampled chart checks | 310 Assertions | Single-mode plain text |
 | Delta | +28% structural coverage | 10 anti-overfitting rules | **+165% assertion density** | Dual-mode zero-jargon + Bazi×Liuyao |
 
 > Note: Automated assertions verify program calculation and rule-execution consistency, and do not represent predictive accuracy for personal experiences or future events.
 
-Full online web app: [baijingce.com](https://www.baijingce.com/?ch=github) — Online True Solar Time charting, Four-Lineage deep reports, and real-time Three-Coin × BaZi cross-casting.
+Online web app: [baijingce.com](https://www.baijingce.com/?ch=github) — Online True Solar Time conversion, traditional calendar charting, and plain-language interpretations.
 
-> **Note on "Same Chart, Divergent Outcomes" & Quantitative Bounds**
-> Mechanical fatalism fails when divorced from era and geography. Across 140+ blind tests and cross-city twin-chart benchmarks (e.g., `BENCH-37`), real-world outcomes empirically anchor on **40% Natal Structure + 30% Luck Cycle Timing + 30% City & Platform Leverage**. The live full engine therefore outputs dual-track asset coordinates (*Steady Baseline Floor* vs. *Main-Wave Sprint Ceiling*) instead of fatalistic absolutes.
-
+> **Note on Structural Dimensions**: The current framework organizes interpretations across structure, timing cycles, and environmental context. Relative weights reflect internal rule design and have not been validated by independent statistical studies for predicting real-world life outcomes.
 ---
 
 ## Table of Contents
@@ -149,7 +146,7 @@ Open [`demo/index.html`](./demo/index.html) directly in any browser (`file://`).
 
 | Capability | Local Open Kernel (`MIT`) | `baijingce.com` Online Engine |
 | :--- | :--- | :--- |
-| **True Solar Time & 1986–91 DST** | **100% Open** (400 offline cities + custom coords) | Full global GeoNames city database |
+| **True Solar Time & 1986-91 DST** | **100% Open** (offline city coordinates + custom coords) | Extended city lookup; converts via longitude, equation of time & supported historical time rules (some overseas / pre-1970 records may vary; verify boundary times) |
 | **Minute-Level Bazi, Shensha & 10 Luck Steps** | **100% Open** | Synchronized + annual/monthly timing triggers |
 | **Jing Fang Najia Liuyao & 64 Zhouyi Texts** | **100% Open** | Upgraded with **Personal Bazi × Moving-Line Fusion** |
 | **Classical Knowledge Layer** | Public-domain *Di Tian Sui* (10) & *Qiong Tong* (120) | **Proprietary** 4-Lineage adjudication & 46 archetypes |
@@ -162,8 +159,7 @@ Sanitized astronomical edge cases, historical timezone fixes, and classical text
 ## 9. License & Privacy Invariants
 
 * **License**: Released under the [MIT License](./LICENSE). Classical quotes are sourced from public-domain editions of *Zhouyi*, *Di Tian Sui*, and *Qiong Tong Bao Jian*.
-* **Zero Browser Storage**: Both `demo/index.html` and [baijingce.com](https://www.baijingce.com/?ch=github) enforce zero client-side storage.
-
+* **Data & Privacy Scope**: Local CLI, MCP/Skill tools, and `demo/index.html` run locally without sending calculation inputs to White Whale servers; data handling, export, and account deletion on [baijingce.com](https://www.baijingce.com/?ch=github) follow the published Terms of Service and Privacy Center.
 ## 10. About & Contact
 
 * **Live Platform**: [baijingce.com](https://www.baijingce.com/?ch=github) (ICP Filing: 浙ICP备2026049940号-1)
