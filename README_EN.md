@@ -1,8 +1,28 @@
-<div align="center">
+# White Whale Bazi (白鲸测)
+## True Solar Time and Traditional Calendar Toolkit
 
-# White Whale Bazi · Deterministic Four Pillars & I-Ching Decision Engine
+**White Whale Bazi is a web-based service for true solar
+time conversion, BaZi charting and personalized
+plain-language interpretations.**
 
-**Students of Four Pillars (Bazi) and Liuyao deserve deterministic astronomy and classical rigor — not LLM hallucinations and hedging boilerplate.**
+[中文](./README.md) · English
+
+### For everyday users
+
+[Open the official web app](https://www.baijingce.com/?ch=github)
+
+Use it directly in your browser on mobile or desktop.
+No Python installation, source code download or MCP
+configuration is required.
+
+### For developers and researchers
+
+This repository provides open-source calendar calculations,
+rule verification tools, classical text lookup, Liuyao tools,
+and integrations for MCP Server and Agent Skills.
+
+The open-source toolkit and the hosted web application
+have different feature scopes.
 
 [![CI](https://github.com/personalxz000001-debug/white-whale-bazi/actions/workflows/ci.yml/badge.svg)](https://github.com/personalxz000001-debug/white-whale-bazi/actions/workflows/ci.yml)
 [![Benchmarks](https://img.shields.io/badge/Benchmarks-823%2F823_Passing-16a34a)](#)
@@ -10,17 +30,13 @@
 [![MCP & Skill](https://img.shields.io/badge/MCP_%26_Skill-Ready-b45309)](#4-quick-start-cli--mcp--skill)
 [![Privacy](https://img.shields.io/badge/Browser_Storage-Zero-334155)](#9-license--privacy-invariants)
 
-[中文](./README.md) · English
-
-</div>
-
 ---
 
-**1. Philosophy**: Classical Chinese Bazi (Four Pillars of Destiny) and Liuyao (Six-Line Najia Divination) are distilled frameworks of traditional decision reasoning preserved across centuries of canonical texts. Our goal is to strip away chronological fog with modern astronomical engineering so learners and practitioners can apply these classics with clarity.
+**1. Philosophy**: Classical Chinese BaZi (Four Pillars) and Liuyao (Six-Line Najia) are traditional calendar and classical deduction frameworks preserved across centuries of canonical texts. Our goal is to make these classical rules transparent and verifiable with modern astronomical engineering, supporting structured personal reflection.
 
-We open-source our global True Solar Time astronomical kernel, standard MCP / Agent Skill adapters, and Anti-Hedging output protocol under MIT because **classical schools represent shared human heritage rather than gated barriers**. Sound seasonal climate balancing (*Tiaohou*) and structural diagnosis should help real decisions evolve through open engineering scrutiny.
+We open-source our global True Solar Time astronomical kernel, standard MCP / Agent Skill adapters, and Anti-Hedging output protocol under MIT because **classical schools represent shared human heritage rather than gated barriers**. Sound seasonal climate balancing (*Tiaohou*) and structural analysis should evolve through open engineering scrutiny.
 
-**2. Engine Baseline**: White Whale combines a deterministic astronomical & four-lineage rule chain with real-time cross-deduction — **an 823-assertion benchmarked Bazi & decision system grounded in four classical lineages**:
+**2. Engine Baseline**: White Whale combines a deterministic astronomical & four-lineage rule chain with real-time cross-deduction — **an 823-assertion automated rule-checked BaZi & classical deduction toolkit grounded in four classical lineages**:
 
 | Milestone | Classical Archetypes | Real-World & Contest Benchmarks | Release Gate Assertions | Real-Time Delivery Spec |
 | :--- | :--- | :--- | :--- | :--- |
@@ -28,7 +44,9 @@ We open-source our global True Solar Time astronomical kernel, standard MCP / Ag
 | v1.0 Initial Baseline | 36 Archetypes | Sampled chart checks | 310 Assertions | Single-mode plain text |
 | Delta | +28% structural coverage | 10 anti-overfitting rules | **+165% assertion density** | Dual-mode zero-jargon + Bazi×Liuyao |
 
-Full online system: [baijingce.com](https://www.baijingce.com/?ch=github) — Free True Solar Time charting, Four-Lineage deep reports, and real-time Three-Coin × Bazi cross-casting.
+> Note: Automated assertions verify program calculation and rule-execution consistency, and do not represent predictive accuracy for personal experiences or future events.
+
+Full online web app: [baijingce.com](https://www.baijingce.com/?ch=github) — Online True Solar Time charting, Four-Lineage deep reports, and real-time Three-Coin × BaZi cross-casting.
 
 > **Note on "Same Chart, Divergent Outcomes" & Quantitative Bounds**
 > Mechanical fatalism fails when divorced from era and geography. Across 140+ blind tests and cross-city twin-chart benchmarks (e.g., `BENCH-37`), real-world outcomes empirically anchor on **40% Natal Structure + 30% Luck Cycle Timing + 30% City & Platform Leverage**. The live full engine therefore outputs dual-track asset coordinates (*Steady Baseline Floor* vs. *Main-Wave Sprint Ceiling*) instead of fatalistic absolutes.
